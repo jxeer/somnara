@@ -1,0 +1,158 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'targetHours', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'targetHours', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (data.targetHours is int || data.targetHours is float)
+        && data.targetHours >= 4
+        && data.targetHours <= 14
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSleepEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'date', 'bedtime', 'wakeTime', 'durationMinutes',
+          'quality', 'energy', 'latencyMinutes', 'wakeups', 'factors',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'date', 'bedtime', 'wakeTime', 'durationMinutes',
+          'quality', 'energy', 'latencyMinutes', 'wakeups', 'factors',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.bedtime is string
+        && data.bedtime.size() == 5
+        && data.bedtime.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.wakeTime is string
+        && data.wakeTime.size() == 5
+        && data.wakeTime.matches('^[0-9]{2}:[0-9]{2}$')
+        && (data.durationMinutes is int || data.durationMinutes is float)
+        && data.durationMinutes >= 1
+        && data.durationMinutes <= 1440
+        && (data.quality is int || data.quality is float)
+        && data.quality >= 1
+        && data.quality <= 10
+        && (data.energy is int || data.energy is float)
+        && data.energy >= 1
+        && data.energy <= 10
+        && (data.latencyMinutes is int || data.latencyMinutes is float)
+        && data.latencyMinutes >= 0
+        && data.latencyMinutes <= 600
+        && (data.wakeups is int || data.wakeups is float)
+        && data.wakeups >= 0
+        && data.wakeups <= 50
+        && data.factors is list
+        && data.factors.size() <= 8
+        && data.factors.hasOnly([
+          'caffeine', 'screens', 'alcohol', 'late_meal',
+          'exercise', 'cool_room', 'wind_down', 'high_stress'
+        ])
+        && data.notes is string
+        && data.notes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'targetHours', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /entries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidSleepEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && isValidSleepEntry(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'bedtime', 'wakeTime', 'durationMinutes', 'quality',
+            'energy', 'latencyMinutes', 'wakeups', 'factors', 'notes', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

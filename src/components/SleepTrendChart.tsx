@@ -1,0 +1,481 @@
+import React, { useMemo, useState } from 'react';
+import { CorrelationInsight, SleepEntry } from '../types/sleep';
+import {
+  bedtimeToCircadianMinutes,
+  formatDuration,
+  formatShortDate,
+  formatTime12h,
+  formatWeekdayShort,
+  getFactorLabel,
+} from '../utils/sleepAnalytics';
+
+type ChartMetric = 'quality' | 'duration' | 'energy' | 'latency';
+type ChartRange = '7d' | '14d' | '30d' | 'all';
+
+interface SleepTrendChartProps {
+  entries: SleepEntry[];
+  activeCorrelation: CorrelationInsight | null;
+  onClearCorrelation: () => void;
+  onSelectEntry: (entry: SleepEntry) => void;
+}
+
+function doesEntryMatchCorrelation(
+  entry: SleepEntry,
+  correlation: CorrelationInsight | null
+): boolean {
+  if (!correlation) return false;
+  if (correlation.filterFactorId) {
+    return entry.factors.includes(correlation.filterFactorId);
+  }
+  if (correlation.filterTimingRule === 'early_bedtime') {
+    return bedtimeToCircadianMinutes(entry.bedtime) <= -60;
+  }
+  if (correlation.filterTimingRule === 'target_duration') {
+    return entry.durationMinutes >= 435;
+  }
+  return false;
+}
+
+export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
+  entries,
+  activeCorrelation,
+  onClearCorrelation,
+  onSelectEntry,
+}) => {
+  const [metric, setMetric] = useState<ChartMetric>('quality');
+  const [range, setRange] = useState<ChartRange>('14d');
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const chartEntries = useMemo(() => {
+    const sorted = entries.slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (range === '7d') return sorted.slice(-7);
+    if (range === '14d') return sorted.slice(-14);
+    if (range === '30d') return sorted.slice(-30);
+    return sorted;
+  }, [entries, range]);
+
+  const metricConfig = useMemo(() => {
+    switch (metric) {
+      case 'duration':
+        return {
+          label: 'Sleep Duration',
+          unit: 'h',
+          min: 4,
+          max: 10.5,
+          target: 8,
+          targetLabel: '8h goal',
+          ticks: [4, 6, 8, 10],
+          getValue: (e: SleepEntry) => Number((e.durationMinutes / 60).toFixed(2)),
+          formatValue: (e: SleepEntry) => formatDuration(e.durationMinutes),
+          strokeStart: '#818cf8',
+          strokeEnd: '#22d3ee',
+        };
+      case 'energy':
+        return {
+          label: 'Morning Readiness',
+          unit: '/10',
+          min: 1,
+          max: 10,
+          target: 8,
+          targetLabel: '8.0 target',
+          ticks: [2, 4, 6, 8, 10],
+          getValue: (e: SleepEntry) => e.energy,
+          formatValue: (e: SleepEntry) => `${e.energy.toFixed(1)} / 10`,
+          strokeStart: '#a78bfa',
+          strokeEnd: '#34d399',
+        };
+      case 'latency':
+        return {
+          label: 'Sleep Onset Latency',
+          unit: 'm',
+          min: 0,
+          max: 50,
+          target: 15,
+          targetLabel: '15m ideal',
+          ticks: [0, 15, 30, 45],
+          getValue: (e: SleepEntry) => Math.min(50, e.latencyMinutes),
+          formatValue: (e: SleepEntry) => `${e.latencyMinutes} min`,
+          strokeStart: '#38bdf8',
+          strokeEnd: '#fbbf24',
+        };
+      case 'quality':
+      default:
+        return {
+          label: 'Sleep Quality Score',
+          unit: '/10',
+          min: 1,
+          max: 10,
+          target: 8,
+          targetLabel: '8.0 optimal',
+          ticks: [2, 4, 6, 8, 10],
+          getValue: (e: SleepEntry) => e.quality,
+          formatValue: (e: SleepEntry) => `${e.quality.toFixed(1)} / 10`,
+          strokeStart: '#22d3ee',
+          strokeEnd: '#34d399',
+        };
+    }
+  }, [metric]);
+
+  const width = 920;
+  const height = 290;
+  const pad = { top: 24, right: 24, bottom: 38, left: 46 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  const points = useMemo(() => {
+    const n = chartEntries.length;
+    if (n === 0) return [];
+    return chartEntries.map((entry, idx) => {
+      const val = metricConfig.getValue(entry);
+      const clamped = Math.max(metricConfig.min, Math.min(metricConfig.max, val));
+      const x =
+        n === 1 ? pad.left + plotW / 2 : pad.left + (idx / (n - 1)) * plotW;
+      const ratio = (clamped - metricConfig.min) / (metricConfig.max - metricConfig.min);
+      const y = pad.top + plotH - ratio * plotH;
+      const highlighted = doesEntryMatchCorrelation(entry, activeCorrelation);
+      return { x, y, val, entry, highlighted };
+    });
+  }, [chartEntries, metricConfig, activeCorrelation, plotW, plotH, pad.left, pad.top]);
+
+  const smoothLinePath = useMemo(() => {
+    if (points.length === 0) return '';
+    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+    let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i === 0 ? i : i - 1];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+  }, [points]);
+
+  const areaPath = useMemo(() => {
+    if (points.length < 2) return '';
+    const baselineY = pad.top + plotH;
+    return `${smoothLinePath} L ${points[points.length - 1].x.toFixed(1)} ${baselineY} L ${points[0].x.toFixed(1)} ${baselineY} Z`;
+  }, [smoothLinePath, points, pad.top, plotH]);
+
+  const targetY =
+    pad.top +
+    plotH -
+    ((metricConfig.target - metricConfig.min) / (metricConfig.max - metricConfig.min)) *
+      plotH;
+
+  const activePoint =
+    hoveredIndex !== null && points[hoveredIndex]
+      ? points[hoveredIndex]
+      : points[points.length - 1] ?? null;
+
+  const xLabelStep = points.length > 16 ? Math.ceil(points.length / 8) : points.length > 10 ? 2 : 1;
+
+  return (
+    <section
+      id="trends"
+      aria-labelledby="trends-heading"
+      className="glass-panel rounded-2xl p-6 sm:p-7"
+    >
+      {/* Header Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/[0.07]">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span className="text-cyan-300 font-medium">Circadian Trend Trajectory</span>
+            {activeCorrelation && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-indigo-200">
+                  Highlighting: {activeCorrelation.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={onClearCorrelation}
+                  className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 whitespace-nowrap"
+                >
+                  Clear highlight
+                </button>
+              </>
+            )}
+          </div>
+          <h2 id="trends-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            {metricConfig.label}
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Metric Segmented Control */}
+          <div
+            role="tablist"
+            aria-label="Trend chart metric"
+            className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08]"
+          >
+            {(
+              [
+                { id: 'quality', label: 'Quality' },
+                { id: 'duration', label: 'Duration' },
+                { id: 'energy', label: 'Readiness' },
+                { id: 'latency', label: 'Latency' },
+              ] as { id: ChartMetric; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={metric === tab.id}
+                onClick={() => setMetric(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  metric === tab.id
+                    ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35 shadow-[0_0_16px_-6px_rgba(34,211,238,0.55)]'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Range Segmented Control */}
+          <div
+            role="tablist"
+            aria-label="Trend chart date range"
+            className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08]"
+          >
+            {(
+              [
+                { id: '7d', label: '7D' },
+                { id: '14d', label: '14D' },
+                { id: '30d', label: '30D' },
+                { id: 'all', label: 'All' },
+              ] as { id: ChartRange; label: string }[]
+            ).map((r) => (
+              <button
+                key={r.id}
+                role="tab"
+                type="button"
+                aria-selected={range === r.id}
+                onClick={() => setRange(r.id)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono tabular-nums font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  range === r.id
+                    ? 'bg-indigo-400/20 text-indigo-200 border border-indigo-400/35'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Chart Area */}
+      {points.length === 0 ? (
+        <div className="py-16 text-center text-sm text-slate-400">
+          Add sleep entries to visualize your multi-night trend curve.
+        </div>
+      ) : (
+        <div className="mt-5">
+          {/* Active Point Inspector Bar */}
+          {activePoint && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 py-2.5 px-4 rounded-xl bg-slate-950/55 border border-white/[0.06] text-xs">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-medium text-white">
+                  {formatWeekdayShort(activePoint.entry.date)}, {formatShortDate(activePoint.entry.date)}
+                </span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="font-mono tabular-nums font-semibold text-cyan-300">
+                  {metricConfig.formatValue(activePoint.entry)}
+                </span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="font-mono tabular-nums text-slate-300">
+                  {formatTime12h(activePoint.entry.bedtime)} → {formatTime12h(activePoint.entry.wakeTime)}
+                </span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="font-mono tabular-nums text-slate-400">
+                  {activePoint.entry.wakeups} wakeup{activePoint.entry.wakeups === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-slate-400">
+                {activePoint.entry.factors.length > 0 ? (
+                  <span>
+                    {activePoint.entry.factors.map(getFactorLabel).join(' · ')}
+                  </span>
+                ) : (
+                  <span>No habit tags logged</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="relative w-full overflow-x-auto">
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="w-full min-w-[620px] h-auto select-none overflow-visible"
+              role="img"
+              aria-label={`${metricConfig.label} trend chart over ${points.length} nights`}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              <defs>
+                <linearGradient id="somnara-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor={metricConfig.strokeStart} />
+                  <stop offset="100%" stopColor={metricConfig.strokeEnd} />
+                </linearGradient>
+                <linearGradient id="somnara-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor={metricConfig.strokeStart} stopOpacity="0.28" />
+                  <stop offset="75%" stopColor={metricConfig.strokeEnd} stopOpacity="0.04" />
+                  <stop offset="100%" stopColor={metricConfig.strokeEnd} stopOpacity="0" />
+                </linearGradient>
+                <filter id="somnara-neon-glow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* Horizontal Grid Lines & Y-Axis Ticks */}
+              {metricConfig.ticks.map((tick) => {
+                const y =
+                  pad.top +
+                  plotH -
+                  ((tick - metricConfig.min) / (metricConfig.max - metricConfig.min)) *
+                    plotH;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={pad.left}
+                      y1={y}
+                      x2={width - pad.right}
+                      y2={y}
+                      stroke="rgba(255,255,255,0.06)"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={pad.left - 10}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="fill-slate-500 text-[11px] font-mono tabular-nums"
+                    >
+                      {metric === 'duration' ? `${tick}h` : tick}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Target Reference Line */}
+              <line
+                x1={pad.left}
+                y1={targetY}
+                x2={width - pad.right}
+                y2={targetY}
+                stroke="rgba(52, 211, 153, 0.35)"
+                strokeDasharray="4 4"
+                strokeWidth="1.25"
+              />
+              <text
+                x={width - pad.right}
+                y={targetY - 6}
+                textAnchor="end"
+                className="fill-emerald-300/80 text-[10px] font-mono tabular-nums"
+              >
+                {metricConfig.targetLabel}
+              </text>
+
+              {/* Area Fill */}
+              {areaPath && <path d={areaPath} fill="url(#somnara-area-grad)" />}
+
+              {/* Neon Glowing Curve */}
+              {smoothLinePath && (
+                <path
+                  d={smoothLinePath}
+                  fill="none"
+                  stroke="url(#somnara-line-grad)"
+                  strokeWidth="2.75"
+                  strokeLinecap="round"
+                  filter="url(#somnara-neon-glow)"
+                />
+              )}
+
+              {/* Hover Vertical Guide */}
+              {activePoint && (
+                <line
+                  x1={activePoint.x}
+                  y1={pad.top}
+                  x2={activePoint.x}
+                  y2={pad.top + plotH}
+                  stroke="rgba(34, 211, 238, 0.25)"
+                  strokeWidth="1"
+                />
+              )}
+
+              {/* Data Nodes & X-Axis Labels */}
+              {points.map((pt, idx) => {
+                const isHovered = hoveredIndex === idx;
+                const dimmed = activeCorrelation && !pt.highlighted && !isHovered;
+                const nodeColor = pt.highlighted
+                  ? activeCorrelation?.direction === 'negative'
+                    ? '#fb7185'
+                    : '#34d399'
+                  : '#22d3ee';
+
+                return (
+                  <g key={pt.entry.id}>
+                    {/* Invisible generous hover hit target */}
+                    <rect
+                      x={pt.x - 16}
+                      y={pad.top}
+                      width={32}
+                      height={plotH + 24}
+                      fill="transparent"
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredIndex(idx)}
+                      onClick={() => onSelectEntry(pt.entry)}
+                    />
+
+                    {(pt.highlighted || isHovered) && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isHovered ? 11 : 9}
+                        fill={nodeColor}
+                        fillOpacity={0.18}
+                      />
+                    )}
+
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isHovered ? 5.5 : pt.highlighted ? 5 : 3.75}
+                      fill={dimmed ? '#334155' : '#050811'}
+                      stroke={dimmed ? '#475569' : nodeColor}
+                      strokeWidth={isHovered || pt.highlighted ? 2.5 : 2}
+                      style={{ pointerEvents: 'none' }}
+                    />
+
+                    {idx % xLabelStep === 0 && (
+                      <text
+                        x={pt.x}
+                        y={height - 10}
+                        textAnchor="middle"
+                        className={`text-[10.5px] font-mono tabular-nums ${
+                          isHovered ? 'fill-cyan-200' : 'fill-slate-500'
+                        }`}
+                      >
+                        {formatShortDate(pt.entry.date)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};

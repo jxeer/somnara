@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #050811;
+    color: #eef2ff;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth glassmorphism surfaces & subtle neon accents */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 23, 42, 0.72) 0%,
+    rgba(10, 14, 28, 0.58) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -24px rgba(0, 0, 0, 0.75);
+}
+
+.glass-panel-interactive {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 25, 46, 0.74) 0%,
+    rgba(10, 14, 28, 0.62) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -22px rgba(0, 0, 0, 0.75);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-interactive:hover {
+  border-color: rgba(34, 211, 238, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 0 28px -10px rgba(34, 211, 238, 0.22),
+    0 20px 44px -20px rgba(0, 0, 0, 0.8);
+}
+
+.neon-cta {
+  background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 48%, #818cf8 100%);
+  color: #030712;
+  box-shadow:
+    0 0 24px -4px rgba(34, 211, 238, 0.52),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neon-cta:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 32px -2px rgba(34, 211, 238, 0.68),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+.neon-cta:active {
+  transform: scale(0.985);
+}
+
+.ambient-mesh {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 18% -5%, rgba(34, 211, 238, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 86% 6%, rgba(129, 140, 248, 0.14), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 50% 98%, rgba(45, 212, 191, 0.08), transparent 70%);
+}
+
+/* Custom range slider for glowing sleep quality input */
+input[type='range'].neon-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].neon-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.6) 0%, rgba(251, 191, 36, 0.7) 48%, rgba(34, 211, 238, 0.9) 100%);
+}
+
+input[type='range'].neon-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+  transition: transform 150ms ease;
+}
+
+input[type='range'].neon-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

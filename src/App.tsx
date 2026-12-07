@@ -1,0 +1,574 @@
+import { useEffect, useMemo, useState } from 'react';
+import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { LogOut, UserCheck } from 'lucide-react';
+import { CorrelationHighlights } from './components/CorrelationHighlights';
+import { LandingPage } from './components/LandingPage';
+import { NightlyEntryForm } from './components/NightlyEntryForm';
+import { SleepLogTable } from './components/SleepLogTable';
+import { SleepTrendChart } from './components/SleepTrendChart';
+import { SomnaraLogo } from './components/SomnaraLogo';
+import { WeeklySummarySection } from './components/WeeklySummarySection';
+import { createSeedSleepEntries } from './data/seedSleepData';
+import { auth, googleProvider } from './lib/firebase';
+import {
+  clearAllUserEntries,
+  deleteUserSleepEntry,
+  ensureUserProfile,
+  saveUserSleepEntry,
+  seedSampleEntriesForUser,
+  subscribeUserSleepEntries,
+  updateExistingSleepEntryById,
+} from './services/sleepFirestore';
+import { CorrelationInsight, SleepEntry } from './types/sleep';
+import {
+  computeCorrelations,
+  computeWeeklySummaries,
+  formatDuration,
+} from './utils/sleepAnalytics';
+
+const DEMO_STORAGE_KEY = 'somnara_sleep_entries_v1';
+
+type SurfaceView = 'landing' | 'portal';
+
+function loadDemoEntries(): SleepEntry[] {
+  try {
+    const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SleepEntry[];
+      if (Array.isArray(parsed)) {
+        return parsed.sort((a, b) => b.date.localeCompare(a.date));
+      }
+    }
+  } catch {
+    // Fallback to seeded journal entries if localStorage is unavailable
+  }
+  return createSeedSleepEntries();
+}
+
+export default function App() {
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [surfaceView, setSurfaceView] = useState<SurfaceView>('landing');
+  const [demoEntries, setDemoEntries] = useState<SleepEntry[]>(loadDemoEntries);
+  const [cloudEntries, setCloudEntries] = useState<SleepEntry[]>([]);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+
+  const [editingEntry, setEditingEntry] = useState<SleepEntry | null>(null);
+  const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
+  const [activeCorrelation, setActiveCorrelation] = useState<CorrelationInsight | null>(null);
+
+  // Persist local demo entries when in demo mode
+  useEffect(() => {
+    try {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(demoEntries));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [demoEntries]);
+
+  // Listen for Firebase Auth state
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+      if (nextUser) {
+        setSurfaceView('portal');
+        setCloudLoading(true);
+        setCloudError(null);
+        try {
+          await ensureUserProfile(nextUser);
+        } catch (err) {
+          setCloudError(err instanceof Error ? err.message : 'Could not initialize user profile.');
+        }
+      } else {
+        setCloudEntries([]);
+        setCloudLoading(false);
+      }
+    });
+    return unsub;
+  }, []);
+
+  // Subscribe to user's private Firestore entries when authenticated
+  useEffect(() => {
+    if (!authReady || !user) return;
+    setCloudLoading(true);
+    const unsub = subscribeUserSleepEntries(
+      user.uid,
+      (list) => {
+        setCloudEntries(list);
+        setCloudLoading(false);
+        setCloudError(null);
+      },
+      (err) => {
+        setCloudLoading(false);
+        setCloudError(err.message);
+      }
+    );
+    return unsub;
+  }, [authReady, user]);
+
+  const isAuthenticated = Boolean(user);
+  const entries = isAuthenticated ? cloudEntries : demoEntries;
+
+  const weeklySummaries = useMemo(() => computeWeeklySummaries(entries), [entries]);
+  const correlations = useMemo(() => computeCorrelations(entries), [entries]);
+
+  useEffect(() => {
+    if (selectedWeekIndex >= weeklySummaries.length && weeklySummaries.length > 0) {
+      setSelectedWeekIndex(0);
+    }
+  }, [weeklySummaries.length, selectedWeekIndex]);
+
+  useEffect(() => {
+    if (
+      activeCorrelation &&
+      !correlations.some((c) => c.id === activeCorrelation.id)
+    ) {
+      setActiveCorrelation(null);
+    }
+  }, [correlations, activeCorrelation]);
+
+  const overallStats = useMemo(() => {
+    if (entries.length === 0) {
+      return { count: 0, avgQuality: 0, avgDurationMinutes: 0 };
+    }
+    const avgQuality =
+      entries.reduce((sum, e) => sum + e.quality, 0) / entries.length;
+    const avgDurationMinutes =
+      entries.reduce((sum, e) => sum + e.durationMinutes, 0) / entries.length;
+    return { count: entries.length, avgQuality, avgDurationMinutes };
+  }, [entries]);
+
+  const handleSignIn = async () => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (cred.user) {
+        await ensureUserProfile(cred.user);
+        setSurfaceView('portal');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or failed.';
+      setAuthError(msg.includes('popup-closed') ? 'Sign-in window closed before completion.' : msg);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setEditingEntry(null);
+    setActiveCorrelation(null);
+    await signOut(auth);
+    setSurfaceView('landing');
+  };
+
+  const scrollToEntryForm = () => {
+    const el = document.getElementById('entry-form');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleSaveEntry = async (
+    entryData: Omit<SleepEntry, 'id' | 'createdAt'>,
+    existingId?: string
+  ) => {
+    if (user) {
+      const existingByDate = !existingId
+        ? cloudEntries.find((item) => item.date === entryData.date)
+        : undefined;
+
+      if (existingId) {
+        await updateExistingSleepEntryById(user.uid, existingId, entryData);
+      } else if (existingByDate) {
+        await updateExistingSleepEntryById(user.uid, existingByDate.id, entryData);
+      } else {
+        await saveUserSleepEntry(user.uid, entryData);
+      }
+    } else {
+      setDemoEntries((prev) => {
+        let next: SleepEntry[];
+        if (existingId) {
+          next = prev.map((item) =>
+            item.id === existingId ? { ...item, ...entryData } : item
+          );
+        } else {
+          const sameDateIndex = prev.findIndex((item) => item.date === entryData.date);
+          if (sameDateIndex !== -1) {
+            next = prev.map((item, idx) =>
+              idx === sameDateIndex ? { ...item, ...entryData } : item
+            );
+          } else {
+            const created: SleepEntry = {
+              ...entryData,
+              id: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              createdAt: new Date().toISOString(),
+            };
+            next = [created, ...prev];
+          }
+        }
+        return next.sort((a, b) => b.date.localeCompare(a.date));
+      });
+    }
+    setEditingEntry(null);
+    setSelectedWeekIndex(0);
+  };
+
+  const handleEditEntry = (entry: SleepEntry) => {
+    setEditingEntry(entry);
+    scrollToEntryForm();
+  };
+
+  const handleDeleteEntry = async (id: string) => {
+    if (user) {
+      await deleteUserSleepEntry(user.uid, id);
+    } else {
+      setDemoEntries((prev) => prev.filter((item) => item.id !== id));
+    }
+    if (editingEntry?.id === id) {
+      setEditingEntry(null);
+    }
+  };
+
+  const handleToggleCorrelation = (insight: CorrelationInsight) => {
+    setActiveCorrelation((prev) => (prev?.id === insight.id ? null : insight));
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      'Date',
+      'Bedtime',
+      'WakeTime',
+      'DurationMinutes',
+      'Quality',
+      'MorningReadiness',
+      'OnsetLatencyMinutes',
+      'Wakeups',
+      'Factors',
+      'Notes',
+    ];
+    const rows = entries.map((e) => [
+      e.date,
+      e.bedtime,
+      e.wakeTime,
+      String(e.durationMinutes),
+      e.quality.toFixed(1),
+      e.energy.toFixed(1),
+      String(e.latencyMinutes),
+      String(e.wakeups),
+      `"${e.factors.join('; ')}"`,
+      `"${e.notes.replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `somnara-sleep-journal-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleResetSampleData = async () => {
+    if (user) {
+      await seedSampleEntriesForUser(user.uid);
+    } else {
+      setDemoEntries(createSeedSleepEntries());
+    }
+    setEditingEntry(null);
+    setActiveCorrelation(null);
+    setSelectedWeekIndex(0);
+  };
+
+  const handleClearAll = async () => {
+    if (user) {
+      await clearAllUserEntries(
+        user.uid,
+        cloudEntries.map((e) => e.id)
+      );
+    } else {
+      setDemoEntries([]);
+    }
+    setEditingEntry(null);
+    setActiveCorrelation(null);
+    setSelectedWeekIndex(0);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen ambient-mesh flex items-center justify-center p-6">
+        <div className="glass-panel rounded-2xl px-7 py-5 flex items-center gap-3">
+          <SomnaraLogo size="sm" />
+          <span className="text-sm text-slate-400">Initializing workspace...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (surfaceView === 'landing') {
+    return (
+      <LandingPage
+        onSignIn={user ? () => setSurfaceView('portal') : handleSignIn}
+        onEnterDemo={() => setSurfaceView('portal')}
+        authBusy={authBusy}
+        authError={authError}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen ambient-mesh text-slate-100 flex flex-col">
+      {/* Top Bar — Clean 3-zone contract */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060914]/75 backdrop-blur-xl">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={() => setSurfaceView('landing')}
+            title="View Somnara landing page"
+            className="shrink-0 text-left"
+          >
+            <SomnaraLogo size="md" />
+          </button>
+
+          <nav
+            aria-label="Portal navigation"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400"
+          >
+            <a
+              href="#weekly-summary"
+              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              Weekly
+            </a>
+            <a
+              href="#trends"
+              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              Trends
+            </a>
+            <a
+              href="#correlations"
+              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              Correlations
+            </a>
+            <a
+              href="#journal"
+              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              Journal
+            </a>
+          </nav>
+
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEntry(null);
+                scrollToEntryForm();
+              }}
+              className="neon-cta px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+            >
+              Log Sleep
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+        {/* Portal Account & Session Toolbar (keeps Top Bar strictly 3-zone) */}
+        <div className="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+            <UserCheck
+              className={`w-4 h-4 ${user ? 'text-emerald-300' : 'text-cyan-300'}`}
+              aria-hidden="true"
+            />
+            {user ? (
+              <>
+                <span className="font-medium text-white">
+                  {user.displayName || user.email}
+                </span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="text-slate-400">{user.email}</span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="text-emerald-300 font-medium">Cloud Synced</span>
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-white">Demo Portal</span>
+                <span aria-hidden="true" className="text-slate-600">·</span>
+                <span className="text-slate-400">
+                  Saved locally in browser. Sign in with Google to create a cloud account.
+                </span>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSurfaceView('landing')}
+              className="text-slate-400 hover:text-cyan-200 transition-colors whitespace-nowrap"
+            >
+              Landing Page
+            </button>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-rose-300 transition-colors whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                Sign Out
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleSignIn}
+                className="font-semibold text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap disabled:opacity-60"
+              >
+                {authBusy ? 'Signing In...' : 'Create Account / Sign In'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {(authError || cloudError) && (
+          <div role="alert" className="glass-panel rounded-xl px-5 py-3 text-sm text-rose-300 border-rose-400/30">
+            {authError || cloudError}
+          </div>
+        )}
+
+        {/* Hero Headline & Quiet Inline Summary */}
+        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h1
+              className="font-display font-semibold tracking-tight text-white leading-[1.12]"
+              style={{
+                fontSize: 'clamp(2rem, 3.6vw, 3.1rem)',
+                textWrap: 'balance',
+              }}
+            >
+              {user ? 'Your Sleep Quality Portal' : 'Decode your nights, sharpen your mornings.'}
+            </h1>
+            <p className="mt-3 text-base text-slate-400 leading-relaxed max-w-xl">
+              Track sleep architecture, surface weekly circadian patterns, and isolate the evening habits driving your restorative rest.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-400 pb-1">
+            <span>
+              <strong className="font-mono tabular-nums font-semibold text-white">
+                {cloudLoading ? '...' : overallStats.count}
+              </strong>{' '}
+              nights logged
+            </span>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            <span>
+              <strong className="font-mono tabular-nums font-semibold text-cyan-300">
+                {overallStats.count > 0 ? overallStats.avgQuality.toFixed(1) : '—'}
+              </strong>{' '}
+              avg quality
+            </span>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            <span>
+              <strong className="font-mono tabular-nums font-semibold text-indigo-200">
+                {overallStats.count > 0 ? formatDuration(overallStats.avgDurationMinutes) : '—'}
+              </strong>{' '}
+              avg duration
+            </span>
+          </div>
+        </section>
+
+        {/* Cloud Empty State Quick Prompt when authenticated with 0 entries */}
+        {user && !cloudLoading && entries.length === 0 && (
+          <div className="glass-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                Welcome to your Somnara cloud journal
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Log your first night below, or load 7 sample nights to test weekly summaries and correlation highlights right away.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetSampleData}
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-cyan-200 bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/35 transition-colors whitespace-nowrap shrink-0"
+            >
+              Load 7 Sample Nights
+            </button>
+          </div>
+        )}
+
+        {/* Workspace Split: Nightly Entry Form + Weekly Summaries */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5 flex flex-col">
+            <NightlyEntryForm
+              editingEntry={editingEntry}
+              existingDates={entries.map((e) => e.date)}
+              onSave={handleSaveEntry}
+              onCancelEdit={() => setEditingEntry(null)}
+            />
+          </div>
+          <div className="lg:col-span-7 flex flex-col">
+            <WeeklySummarySection
+              summaries={weeklySummaries}
+              selectedWeekIndex={selectedWeekIndex}
+              onSelectWeekIndex={setSelectedWeekIndex}
+              onEditEntry={handleEditEntry}
+              onQuickLog={scrollToEntryForm}
+            />
+          </div>
+        </div>
+
+        {/* Trend Chart */}
+        <SleepTrendChart
+          entries={entries}
+          activeCorrelation={activeCorrelation}
+          onClearCorrelation={() => setActiveCorrelation(null)}
+          onSelectEntry={handleEditEntry}
+        />
+
+        {/* Correlation Highlights */}
+        <CorrelationHighlights
+          correlations={correlations}
+          activeCorrelationId={activeCorrelation?.id ?? null}
+          onToggleCorrelation={handleToggleCorrelation}
+        />
+
+        {/* Full Journal History */}
+        <SleepLogTable
+          entries={entries}
+          activeCorrelation={activeCorrelation}
+          onClearCorrelation={() => setActiveCorrelation(null)}
+          onEdit={handleEditEntry}
+          onDelete={handleDeleteEntry}
+          onExportCsv={handleExportCsv}
+          onResetSampleData={handleResetSampleData}
+          onClearAll={handleClearAll}
+        />
+      </main>
+
+      <footer className="border-t border-white/[0.06] py-6 mt-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <SomnaraLogo size="sm" />
+          <span>
+            {user
+              ? 'Synced privately to your Google account via Cloud Firestore.'
+              : 'Demo mode active · Sign in to sync across devices.'}
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
