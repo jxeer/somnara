@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Download, Pencil, RotateCcw, Search, Trash2 } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Download, Pencil, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
 import { CorrelationInsight, SleepEntry } from '../types/sleep';
 import {
   bedtimeToCircadianMinutes,
@@ -22,6 +22,7 @@ interface SleepLogTableProps {
   onExportCsv: () => void;
   onResetSampleData: () => void;
   onClearAll: () => void;
+  onImportCsv?: (file: File) => void;
 }
 
 export const SleepLogTable: React.FC<SleepLogTableProps> = ({
@@ -33,10 +34,12 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
   onExportCsv,
   onResetSampleData,
   onClearAll,
+  onImportCsv,
 }) => {
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [confirmClear, setConfirmClear] = useState(false);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -112,6 +115,30 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onImportCsv && (
+            <>
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                Import CSV
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) onImportCsv(file);
+                  e.target.value = '';
+                }}
+                className="hidden"
+                aria-hidden="true"
+              />
+            </>
+          )}
           <button
             type="button"
             onClick={onExportCsv}

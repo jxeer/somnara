@@ -47,6 +47,16 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
   const [metric, setMetric] = useState<ChartMetric>('quality');
   const [range, setRange] = useState<ChartRange>('14d');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const svgRef = React.useRef<SVGSVGElement | null>(null);
+
+  const moveHover = (delta: number) => {
+    setHoveredIndex((prev) => {
+      if (points.length === 0) return null;
+      const base = prev ?? points.length - 1;
+      const next = Math.max(0, Math.min(points.length - 1, base + delta));
+      return next;
+    });
+  };
 
   const chartEntries = useMemo(() => {
     const sorted = entries.slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -320,12 +330,33 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
 
           <div className="relative w-full">
             <svg
+              ref={svgRef}
               viewBox={`0 0 ${width} ${height}`}
               preserveAspectRatio="xMidYMid meet"
-              className="w-full h-auto select-none overflow-visible"
+              className="w-full h-auto select-none overflow-visible focus:outline-none"
               role="img"
+              tabIndex={points.length > 0 ? 0 : -1}
               aria-label={`${metricConfig.label} trend chart over ${points.length} nights`}
               onMouseLeave={() => setHoveredIndex(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  moveHover(1);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  moveHover(-1);
+                } else if (e.key === 'Home') {
+                  e.preventDefault();
+                  setHoveredIndex(0);
+                } else if (e.key === 'End') {
+                  e.preventDefault();
+                  setHoveredIndex(points.length - 1);
+                } else if (e.key === 'Enter' && hoveredIndex !== null) {
+                  e.preventDefault();
+                  const p = points[hoveredIndex];
+                  if (p) onSelectEntry(p.entry);
+                }
+              }}
             >
               <defs>
                 <linearGradient id="somnara-line-grad" x1="0%" y1="0%" x2="100%" y2="0%">

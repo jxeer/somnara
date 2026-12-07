@@ -134,6 +134,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   src={HERO_IMAGE_PATH}
                   alt="Somnara bioluminescent circadian wave sculpture in dark glass"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgFailed(true)}
                   className="w-full h-full object-cover lg:h-full"
                 />

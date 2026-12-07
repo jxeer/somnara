@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { LogOut, Settings, UserCheck } from 'lucide-react';
+import { Flame, LogOut, Settings, UserCheck } from 'lucide-react';
+import { CalendarHeatmap } from './components/CalendarHeatmap';
 import { CorrelationHighlights } from './components/CorrelationHighlights';
 import { LandingPage } from './components/LandingPage';
 import { NightlyEntryForm } from './components/NightlyEntryForm';
@@ -27,6 +28,8 @@ import {
   computeWeeklySummaries,
   formatDuration,
 } from './utils/sleepAnalytics';
+import { fireBrowserNotification, loadReminderSettings, scheduleNextReminder } from './utils/reminders';
+import { computeStreak } from './utils/streaks';
 
 const DEMO_STORAGE_KEY = 'somnara_sleep_entries_v1';
 
@@ -138,16 +141,69 @@ export default function App() {
     }
   }, [correlations, activeCorrelation]);
 
+  // Arm bedtime reminder schedule whenever the entry list or settings change.
+  useEffect(() => {
+    const settings = loadReminderSettings();
+    if (!settings.enabled) return;
+    return scheduleNextReminder(settings, entries, (copy) => {
+      fireBrowserNotification(copy.title, copy.body);
+    });
+  }, [entries]);
+
   const overallStats = useMemo(() => {
     if (entries.length === 0) {
-      return { count: 0, avgQuality: 0, avgDurationMinutes: 0 };
+      return {
+        count: 0,
+        avgQuality: 0,
+        avgDurationMinutes: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+      };
     }
     const avgQuality =
       entries.reduce((sum, e) => sum + e.quality, 0) / entries.length;
     const avgDurationMinutes =
       entries.reduce((sum, e) => sum + e.durationMinutes, 0) / entries.length;
-    return { count: entries.length, avgQuality, avgDurationMinutes };
+    const streak = computeStreak(entries);
+    return {
+      count: entries.length,
+      avgQuality,
+      avgDurationMinutes,
+      currentStreak: streak.current,
+      longestStreak: streak.longest,
+    };
   }, [entries]);
+
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleImportCsvFile = async (file: File) => {
+    const text = await file.text();
+    const { parseImportedCsv } = await import('./utils/csvImport');
+    const result = parseImportedCsv(text);
+    let saved = 0;
+    for (const entry of result.entries) {
+      await handleSaveEntry({
+        date: entry.date,
+        bedtime: entry.bedtime,
+        wakeTime: entry.wakeTime,
+        durationMinutes: entry.durationMinutes,
+        quality: entry.quality,
+        energy: entry.energy,
+        latencyMinutes: entry.latencyMinutes,
+        wakeups: entry.wakeups,
+        factors: entry.factors,
+        notes: entry.notes,
+      });
+      saved++;
+    }
+    if (saved > 0) setSelectedWeekIndex(0);
+    window.alert(
+      `Imported ${saved} entr${saved === 1 ? 'y' : 'ies'}.` +
+        (result.errors.length > 0
+          ? ` ${result.errors.length} row${result.errors.length === 1 ? '' : 's'} skipped.`
+          : '')
+    );
+  };
 
   const handleSignIn = async () => {
     setAuthBusy(true);
@@ -335,6 +391,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen ambient-mesh text-slate-100 flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-900 focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {/* Top Bar — Clean 3-zone contract */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060914]/75 backdrop-blur-xl">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
@@ -403,7 +465,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+      <main id="main-content" className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
         {/* Portal Account & Session Toolbar (keeps Top Bar strictly 3-zone) */}
         <div className="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
@@ -507,6 +569,24 @@ export default function App() {
               </strong>{' '}
               avg duration
             </span>
+            {overallStats.currentStreak > 0 && (
+              <>
+                <span aria-hidden="true" className="text-slate-700">·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Flame
+                    className="w-3.5 h-3.5 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <strong className="font-mono tabular-nums font-semibold text-amber-200">
+                    {overallStats.currentStreak}
+                  </strong>{' '}
+                  night{overallStats.currentStreak === 1 ? '' : 's'} streak
+                  <span className="text-slate-500 text-xs ml-1">
+                    (best {overallStats.longestStreak})
+                  </span>
+                </span>
+              </>
+            )}
           </div>
         </section>
 
@@ -561,6 +641,9 @@ export default function App() {
           onSelectEntry={handleEditEntry}
         />
 
+        {/* Calendar Heatmap */}
+        <CalendarHeatmap entries={entries} />
+
         {/* Correlation Highlights */}
         <CorrelationHighlights
           correlations={correlations}
@@ -578,6 +661,7 @@ export default function App() {
           onExportCsv={handleExportCsv}
           onResetSampleData={handleResetSampleData}
           onClearAll={handleClearAll}
+          onImportCsv={handleImportCsvFile}
         />
       </main>
 

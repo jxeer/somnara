@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
-import { Check, X } from 'lucide-react';
+import { Bell, Check, X } from 'lucide-react';
 import { UserProfile, updateUserProfile } from '../services/sleepFirestore';
+import {
+  DEFAULT_REMINDER,
+  ReminderSettings,
+  fireBrowserNotification,
+  loadReminderSettings,
+  notificationPermission,
+  requestNotificationPermission,
+  saveReminderSettings,
+  supportsNotifications,
+} from '../utils/reminders';
 
 interface SettingsPanelProps {
   user: User;
@@ -10,12 +20,15 @@ interface SettingsPanelProps {
   onUpdated: (next: UserProfile) => void;
 }
 
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   user,
   profile,
   onClose,
   onUpdated,
 }) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [targetHours, setTargetHours] = useState<string>(
     String(profile.targetHours)
@@ -23,14 +36,77 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const [photoURL, setPhotoURL] = useState(profile.photoURL ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reminder, setReminder] = useState<ReminderSettings>(loadReminderSettings);
+  const [reminderMsg, setReminderMsg] = useState<string | null>(null);
 
+  // Escape-to-close + focus trap so keyboard users can't tab out of the dialog.
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) onClose();
+      if (e.key === 'Escape' && !saving) {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previouslyFocused?.focus?.();
+    };
   }, [onClose, saving]);
+
+  const handleToggleReminder = async (next: boolean) => {
+    setReminderMsg(null);
+    if (next && supportsNotifications()) {
+      const perm = await requestNotificationPermission();
+      if (perm !== 'granted') {
+        setReminderMsg(
+          'Notification permission was not granted. Reminders are saved but your browser will block them.'
+        );
+      } else {
+        setReminderMsg('Bedtime reminders armed.');
+      }
+    }
+    setReminder((r) => ({ ...r, enabled: next }));
+  };
+
+  const handleReminderDayToggle = (day: number) => {
+    setReminder((r) => {
+      const has = r.days.includes(day);
+      const days = has ? r.days.filter((d) => d !== day) : [...r.days, day].sort();
+      return { ...r, days };
+    });
+  };
+
+  const handleTestReminder = () => {
+    if (notificationPermission() !== 'granted') {
+      setReminderMsg('Allow notifications first, then try again.');
+      return;
+    }
+    fireBrowserNotification(
+      'Somnara · Test reminder',
+      `This is what your ${reminder.time} bedtime alert will look like.`
+    );
+    setReminderMsg('Test notification sent.');
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +138,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           photoURL: patch.photoURL ?? profile.photoURL,
         });
       }
+      saveReminderSettings(reminder);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save settings.');
@@ -80,7 +157,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >
-      <div className="glass-panel w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-6 space-y-5 animate-in">
+      <div
+        ref={dialogRef}
+        className="glass-panel w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-6 space-y-5 animate-in"
+      >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.07]">
           <div>
             <h2
@@ -97,6 +177,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             type="button"
             onClick={onClose}
             disabled={saving}
+            data-autofocus
             aria-label="Close settings"
             className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.07] disabled:opacity-50 transition-colors"
           >
@@ -151,6 +232,99 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
             />
           </label>
+
+          <div className="pt-4 border-t border-white/[0.06] space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="flex items-center gap-2 text-xs font-medium text-slate-300">
+                  <Bell className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                  Bedtime reminder
+                </span>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {supportsNotifications()
+                    ? 'Local browser notification — nothing leaves your device.'
+                    : 'Your browser does not support notifications.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={reminder.enabled}
+                onClick={() => handleToggleReminder(!reminder.enabled)}
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  reminder.enabled ? 'bg-cyan-400/70' : 'bg-white/10'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+                    reminder.enabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {reminder.enabled && (
+              <div className="space-y-3 pl-1">
+                <label className="block">
+                  <span className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Remind me at
+                  </span>
+                  <input
+                    type="time"
+                    value={reminder.time}
+                    onChange={(e) => setReminder((r) => ({ ...r, time: e.target.value }))}
+                    className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                  />
+                </label>
+
+                <div>
+                  <span className="block text-xs font-medium text-slate-300 mb-1.5">
+                    On days
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {DAY_LABELS.map((label, idx) => {
+                      const active = reminder.days.length === 0 || reminder.days.includes(idx);
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => handleReminderDayToggle(idx)}
+                          className={`h-9 min-w-[44px] px-2.5 rounded-lg text-xs font-medium transition-colors ${
+                            active
+                              ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35'
+                              : 'bg-white/[0.04] text-slate-400 border border-white/10 hover:text-slate-200'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-slate-500">
+                    {reminder.days.length === 0
+                      ? 'All 7 days (deselect specific days to skip one).'
+                      : `${reminder.days.length} day${reminder.days.length === 1 ? '' : 's'} selected.`}
+                  </p>
+                </div>
+
+                {supportsNotifications() && notificationPermission() === 'granted' && (
+                  <button
+                    type="button"
+                    onClick={handleTestReminder}
+                    className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                  >
+                    Send a test notification
+                  </button>
+                )}
+              </div>
+            )}
+
+            {reminderMsg && (
+              <p role="status" className="text-[11px] text-slate-400">
+                {reminderMsg}
+              </p>
+            )}
+          </div>
 
           {error && (
             <p role="alert" className="text-xs text-rose-300">

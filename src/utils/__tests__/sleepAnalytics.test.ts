@@ -11,6 +11,9 @@ import {
   getQualityTier,
   getWeekStartISO,
 } from '../sleepAnalytics';
+import { computeStreak } from '../streaks';
+import { parseImportedCsv } from '../csvImport';
+import { buildReminderCopy, nextScheduledFire } from '../reminders';
 
 function makeEntry(overrides: Partial<SleepEntry>): SleepEntry {
   return {
@@ -155,5 +158,107 @@ describe('computeCorrelations', () => {
     expect(early!.sampleWith).toBe(2);
     expect(early!.sampleWithout).toBe(2);
     expect(early!.qualityDelta).toBeGreaterThan(0);
+  });
+});
+
+describe('computeStreak', () => {
+  it('returns 0 when there are no entries', () => {
+    expect(computeStreak([])).toEqual({ current: 0, longest: 0, lastLoggedIso: null });
+  });
+
+  it('counts consecutive nights ending today', () => {
+    const today = new Date('2026-03-15T12:00:00');
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const entries = [
+      makeEntry({ id: 'a', date: iso(today) }),
+      makeEntry({ id: 'b', date: iso(new Date('2026-03-14T12:00:00')) }),
+      makeEntry({ id: 'c', date: iso(new Date('2026-03-13T12:00:00')) }),
+    ];
+    const streak = computeStreak(entries, today);
+    expect(streak.current).toBe(3);
+    expect(streak.longest).toBe(3);
+  });
+
+  it('keeps the streak alive when only yesterday is logged', () => {
+    const today = new Date('2026-03-15T12:00:00');
+    const entries = [
+      makeEntry({ id: 'a', date: '2026-03-14' }),
+      makeEntry({ id: 'b', date: '2026-03-13' }),
+    ];
+    expect(computeStreak(entries, today).current).toBe(2);
+  });
+});
+
+describe('parseImportedCsv', () => {
+  it('parses a row from a Somnara export', () => {
+    const csv = [
+      'Date,Bedtime,WakeTime,DurationMinutes,Quality,MorningReadiness,OnsetLatencyMinutes,Wakeups,Factors,Notes',
+      '2026-01-05,22:45,06:55,490,8.2,8.0,12,0,"cool_room; wind_down","Cool room"',
+    ].join('\n');
+    const result = parseImportedCsv(csv);
+    expect(result.entries).toHaveLength(1);
+    expect(result.entries[0].quality).toBe(8.2);
+    expect(result.entries[0].factors).toEqual(['cool_room', 'wind_down']);
+    expect(result.errors).toEqual([]);
+  });
+
+  it('reports per-row errors with line numbers', () => {
+    const csv = [
+      'Date,Bedtime,WakeTime,DurationMinutes,Quality,MorningReadiness,OnsetLatencyMinutes,Wakeups,Factors,Notes',
+      'not-a-date,22:45,06:55,490,8.0,8.0,12,0,,',
+      '2026-01-06,22:45,06:55,490,99,8.0,12,0,,',
+    ].join('\n');
+    const result = parseImportedCsv(csv);
+    expect(result.entries).toHaveLength(0);
+    expect(result.errors).toHaveLength(2);
+    expect(result.errors[0].row).toBe(1);
+    expect(result.errors[1].row).toBe(2);
+  });
+});
+
+describe('nextScheduledFire', () => {
+  it('returns null when reminders are disabled', () => {
+    expect(
+      nextScheduledFire({ enabled: false, time: '22:30', days: [1, 2, 3, 4, 5] })
+    ).toBeNull();
+  });
+
+  it('finds the next matching weekday within 7 days', () => {
+    const now = new Date('2026-03-15T10:00:00'); // Sunday
+    const fire = nextScheduledFire({
+      enabled: true,
+      time: '22:30',
+      days: [1, 3, 5], // Mon, Wed, Fri
+    }, now);
+    expect(fire).not.toBeNull();
+    expect(fire!.nextDelayMs).toBeGreaterThan(0);
+    const fireDate = new Date(fire!.nextFireIso);
+    expect(fireDate.getDay()).toBe(1);
+  });
+});
+
+describe('buildReminderCopy', () => {
+  it('returns null when reminders are disabled', () => {
+    expect(buildReminderCopy({ enabled: false, time: '22:30', days: [1] }, [])).toBeNull();
+  });
+
+  it('skips the reminder when the user already logged tonight', () => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const entries = [makeEntry({ date: todayIso, quality: 9 })];
+    const copy = buildReminderCopy({ enabled: true, time: '22:30', days: [1] }, entries);
+    expect(copy).toBeNull();
+  });
+
+  it('returns a copy variant with an honest body', () => {
+    const entries = [
+      makeEntry({ id: '1', date: '2026-01-01', quality: 6 }),
+      makeEntry({ id: '2', date: '2026-01-02', quality: 5.8 }),
+    ];
+    const copy = buildReminderCopy(
+      { enabled: true, time: '22:30', days: [1, 2, 3, 4, 5, 6, 0] },
+      entries
+    );
+    expect(copy).not.toBeNull();
+    expect(copy!.body.length).toBeGreaterThan(0);
   });
 });
