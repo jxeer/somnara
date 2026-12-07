@@ -33,6 +33,23 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Split Firebase and the React vendor bundle so the initial
+          // landing-page paint doesn't have to wait on the full Firestore
+          // SDK to download.
+          manualChunks: (id) => {
+            if (id.includes('node_modules/firebase/')) return 'firebase';
+            if (id.includes('node_modules/react/') || id.includes('node_modules/scheduler/')) {
+              return 'react-vendor';
+            }
+            if (id.includes('node_modules/lucide-react/')) return 'icons';
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

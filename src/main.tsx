@@ -11,3 +11,14 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>
 );
+
+// Register the PWA service worker (production only). Failures are non-fatal
+// because the app must still work when the SW can't be installed (e.g. http
+// dev preview, restrictive Safari ITP, file://).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}

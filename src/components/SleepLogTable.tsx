@@ -213,7 +213,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
         </div>
       </div>
 
-      {/* Data Table */}
+      {/* Data Table (desktop) + Cards (mobile) */}
       {filteredEntries.length === 0 ? (
         <div className="py-14 text-center">
           <p className="text-sm text-slate-400">
@@ -223,105 +223,193 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
           </p>
         </div>
       ) : (
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left border-collapse">
-            <thead>
-              <tr className="border-b border-white/[0.08] text-xs font-medium text-slate-400">
-                <th className="py-3 pr-4">Date</th>
-                <th className="py-3 px-4">Window</th>
-                <th className="py-3 px-4 text-right">Duration</th>
-                <th className="py-3 px-4 text-right">Quality</th>
-                <th className="py-3 px-4 text-right">Onset / Wakeups</th>
-                <th className="py-3 px-4">Factors & Notes</th>
-                <th className="py-3 pl-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06] text-sm">
-              {filteredEntries.map((entry) => {
-                const tier = getQualityTier(entry.quality);
-                const tierTextColor =
-                  tier.tone === 'emerald'
-                    ? 'text-emerald-300'
-                    : tier.tone === 'cyan'
-                      ? 'text-cyan-300'
-                      : tier.tone === 'amber'
-                        ? 'text-amber-300'
-                        : 'text-rose-300';
+        <>
+          {/* Desktop table */}
+          <div className="mt-5 hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-xs font-medium text-slate-400">
+                  <th className="py-3 pr-4">Date</th>
+                  <th className="py-3 px-4">Window</th>
+                  <th className="py-3 px-4 text-right">Duration</th>
+                  <th className="py-3 px-4 text-right">Quality</th>
+                  <th className="py-3 px-4 text-right">Onset / Wakeups</th>
+                  <th className="py-3 px-4">Factors & Notes</th>
+                  <th className="py-3 pl-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-sm">
+                {filteredEntries.map((entry) => {
+                  const tier = getQualityTier(entry.quality);
+                  const tierTextColor =
+                    tier.tone === 'emerald'
+                      ? 'text-emerald-300'
+                      : tier.tone === 'cyan'
+                        ? 'text-cyan-300'
+                        : tier.tone === 'amber'
+                          ? 'text-amber-300'
+                          : 'text-rose-300';
 
-                return (
-                  <tr
-                    key={entry.id}
-                    className="group hover:bg-white/[0.03] transition-colors align-top"
-                  >
-                    <td className="py-3.5 pr-4 whitespace-nowrap">
+                  return (
+                    <tr
+                      key={entry.id}
+                      className="group hover:bg-white/[0.03] transition-colors align-top"
+                    >
+                      <td className="py-3.5 pr-4 whitespace-nowrap">
+                        <div className="font-medium text-slate-100">
+                          {formatShortDate(entry.date)}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {formatWeekdayShort(entry.date)}
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
+                        {formatTime12h(entry.bedtime)} → {formatTime12h(entry.wakeTime)}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums font-medium text-slate-200">
+                        {formatDuration(entry.durationMinutes)}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <span className={`font-mono tabular-nums font-semibold ${tierTextColor}`}>
+                          {entry.quality.toFixed(1)}
+                        </span>
+                        <span className="text-xs text-slate-500 ml-1.5">{tier.label}</span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
+                        {entry.latencyMinutes}m · {entry.wakeups}x
+                      </td>
+
+                      <td className="py-3.5 px-4 max-w-sm">
+                        {entry.factors.length > 0 && (
+                          <div className="text-xs text-cyan-200/85">
+                            {entry.factors.map(getFactorLabel).join(' · ')}
+                          </div>
+                        )}
+                        {entry.notes ? (
+                          <p className="mt-0.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                            {entry.notes}
+                          </p>
+                        ) : (
+                          <span className="text-xs text-slate-600">No notes</span>
+                        )}
+                      </td>
+
+                      <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onEdit(entry)}
+                            aria-label={`Edit sleep entry for ${entry.date}`}
+                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDelete(entry.id)}
+                            aria-label={`Delete sleep entry for ${entry.date}`}
+                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <ul className="mt-5 md:hidden space-y-3">
+            {filteredEntries.map((entry) => {
+              const tier = getQualityTier(entry.quality);
+              const tierTextColor =
+                tier.tone === 'emerald'
+                  ? 'text-emerald-300'
+                  : tier.tone === 'cyan'
+                    ? 'text-cyan-300'
+                    : tier.tone === 'amber'
+                      ? 'text-amber-300'
+                      : 'text-rose-300';
+              return (
+                <li
+                  key={entry.id}
+                  className="rounded-xl border border-white/[0.07] bg-slate-950/40 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
                       <div className="font-medium text-slate-100">
                         {formatShortDate(entry.date)}
                       </div>
                       <div className="text-xs text-slate-500">
                         {formatWeekdayShort(entry.date)}
                       </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
-                      {formatTime12h(entry.bedtime)} → {formatTime12h(entry.wakeTime)}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums font-medium text-slate-200">
-                      {formatDuration(entry.durationMinutes)}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <span className={`font-mono tabular-nums font-semibold ${tierTextColor}`}>
+                    </div>
+                    <div className="text-right">
+                      <div className={`font-mono tabular-nums text-lg font-semibold ${tierTextColor}`}>
                         {entry.quality.toFixed(1)}
-                      </span>
-                      <span className="text-xs text-slate-500 ml-1.5">{tier.label}</span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
-                      {entry.latencyMinutes}m · {entry.wakeups}x
-                    </td>
-
-                    <td className="py-3.5 px-4 max-w-sm">
-                      {entry.factors.length > 0 && (
-                        <div className="text-xs text-cyan-200/85">
-                          {entry.factors.map(getFactorLabel).join(' · ')}
-                        </div>
-                      )}
-                      {entry.notes ? (
-                        <p className="mt-0.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                          {entry.notes}
-                        </p>
-                      ) : (
-                        <span className="text-xs text-slate-600">No notes</span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 pl-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => onEdit(entry)}
-                          aria-label={`Edit sleep entry for ${entry.date}`}
-                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(entry.id)}
-                          aria-label={`Delete sleep entry for ${entry.date}`}
-                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
                       </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <div className="text-[11px] text-slate-500">{tier.label}</div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Window</div>
+                      <div className="text-slate-200 mt-0.5">
+                        {formatTime12h(entry.bedtime)} → {formatTime12h(entry.wakeTime)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Duration</div>
+                      <div className="text-slate-200 mt-0.5">{formatDuration(entry.durationMinutes)}</div>
+                    </div>
+                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Onset · Wakeups</div>
+                      <div className="text-slate-200 mt-0.5">
+                        {entry.latencyMinutes}m · {entry.wakeups}x
+                      </div>
+                    </div>
+                  </div>
+
+                  {entry.factors.length > 0 && (
+                    <div className="text-xs text-cyan-200/85">
+                      {entry.factors.map(getFactorLabel).join(' · ')}
+                    </div>
+                  )}
+                  {entry.notes && (
+                    <p className="text-xs text-slate-400 leading-relaxed">{entry.notes}</p>
+                  )}
+
+                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-white/[0.06]">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(entry)}
+                      aria-label={`Edit sleep entry for ${entry.date}`}
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(entry.id)}
+                      aria-label={`Delete sleep entry for ${entry.date}`}
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );

@@ -43,7 +43,17 @@ function sanitizeSleepPayload(
   };
 }
 
-export async function ensureUserProfile(user: User): Promise<void> {
+export interface UserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  photoURL?: string;
+  targetHours: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export async function ensureUserProfile(user: User): Promise<UserProfile> {
   const path = `users/${user.uid}`;
   const userRef = doc(db, 'users', user.uid);
   try {
@@ -70,9 +80,52 @@ export async function ensureUserProfile(user: User): Promise<void> {
         profilePayload.photoURL = user.photoURL;
       }
       await setDoc(userRef, profilePayload);
+      return { uid: user.uid, displayName, email, targetHours: 8 };
     }
+    const data = snap.data();
+    return {
+      uid: user.uid,
+      displayName: String(data.displayName ?? ''),
+      email: String(data.email ?? ''),
+      photoURL: typeof data.photoURL === 'string' ? data.photoURL : undefined,
+      targetHours:
+        typeof data.targetHours === 'number' && data.targetHours >= 4 && data.targetHours <= 14
+          ? data.targetHours
+          : 8,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+  throw new Error('Unable to load user profile.');
+}
+
+export async function updateUserProfile(
+  uid: string,
+  patch: Partial<Pick<UserProfile, 'displayName' | 'photoURL' | 'targetHours'>>
+): Promise<void> {
+  const path = `users/${uid}`;
+  const safe: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  if (patch.displayName !== undefined) {
+    const name = patch.displayName.trim().slice(0, 100);
+    if (name.length >= 1) safe.displayName = name;
+  }
+  if (patch.photoURL !== undefined) {
+    if (patch.photoURL === null || patch.photoURL === '') {
+      // No-op; rules disallow removing the field, so leave unchanged if absent.
+    } else if (typeof patch.photoURL === 'string' && patch.photoURL.length <= 500) {
+      safe.photoURL = patch.photoURL;
+    }
+  }
+  if (patch.targetHours !== undefined) {
+    const hours = Number(patch.targetHours);
+    if (Number.isFinite(hours) && hours >= 4 && hours <= 14) {
+      safe.targetHours = Math.round(hours * 10) / 10;
+    }
+  }
+  try {
+    await updateDoc(doc(db, 'users', uid), safe);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

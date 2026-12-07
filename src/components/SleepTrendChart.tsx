@@ -15,6 +15,7 @@ type ChartRange = '7d' | '14d' | '30d' | 'all';
 interface SleepTrendChartProps {
   entries: SleepEntry[];
   activeCorrelation: CorrelationInsight | null;
+  targetHours: number;
   onClearCorrelation: () => void;
   onSelectEntry: (entry: SleepEntry) => void;
 }
@@ -39,6 +40,7 @@ function doesEntryMatchCorrelation(
 export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
   entries,
   activeCorrelation,
+  targetHours,
   onClearCorrelation,
   onSelectEntry,
 }) => {
@@ -55,6 +57,11 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
   }, [entries, range]);
 
   const metricConfig = useMemo(() => {
+    const safeTarget =
+      Number.isFinite(targetHours) && targetHours >= 4 && targetHours <= 14
+        ? targetHours
+        : 8;
+    const targetHoursLabel = `${safeTarget % 1 === 0 ? safeTarget : safeTarget.toFixed(1)}h goal`;
     switch (metric) {
       case 'duration':
         return {
@@ -62,8 +69,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           unit: 'h',
           min: 4,
           max: 10.5,
-          target: 8,
-          targetLabel: '8h goal',
+          target: safeTarget,
+          targetLabel: targetHoursLabel,
           ticks: [4, 6, 8, 10],
           getValue: (e: SleepEntry) => Number((e.durationMinutes / 60).toFixed(2)),
           formatValue: (e: SleepEntry) => formatDuration(e.durationMinutes),
@@ -114,7 +121,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           strokeEnd: '#34d399',
         };
     }
-  }, [metric]);
+  }, [metric, targetHours]);
 
   const width = 920;
   const height = 290;
@@ -311,10 +318,11 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
             </div>
           )}
 
-          <div className="relative w-full overflow-x-auto">
+          <div className="relative w-full">
             <svg
               viewBox={`0 0 ${width} ${height}`}
-              className="w-full min-w-[620px] h-auto select-none overflow-visible"
+              preserveAspectRatio="xMidYMid meet"
+              className="w-full h-auto select-none overflow-visible"
               role="img"
               aria-label={`${metricConfig.label} trend chart over ${points.length} nights`}
               onMouseLeave={() => setHoveredIndex(null)}

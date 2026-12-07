@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { LogOut, UserCheck } from 'lucide-react';
+import { LogOut, Settings, UserCheck } from 'lucide-react';
 import { CorrelationHighlights } from './components/CorrelationHighlights';
 import { LandingPage } from './components/LandingPage';
 import { NightlyEntryForm } from './components/NightlyEntryForm';
+import { SettingsPanel } from './components/SettingsPanel';
 import { SleepLogTable } from './components/SleepLogTable';
 import { SleepTrendChart } from './components/SleepTrendChart';
 import { SomnaraLogo } from './components/SomnaraLogo';
@@ -11,6 +12,7 @@ import { WeeklySummarySection } from './components/WeeklySummarySection';
 import { createSeedSleepEntries } from './data/seedSleepData';
 import { auth, googleProvider } from './lib/firebase';
 import {
+  UserProfile,
   clearAllUserEntries,
   deleteUserSleepEntry,
   ensureUserProfile,
@@ -56,6 +58,8 @@ export default function App() {
   const [cloudEntries, setCloudEntries] = useState<SleepEntry[]>([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [editingEntry, setEditingEntry] = useState<SleepEntry | null>(null);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
@@ -80,12 +84,14 @@ export default function App() {
         setCloudLoading(true);
         setCloudError(null);
         try {
-          await ensureUserProfile(nextUser);
+          const nextProfile = await ensureUserProfile(nextUser);
+          setProfile(nextProfile);
         } catch (err) {
           setCloudError(err instanceof Error ? err.message : 'Could not initialize user profile.');
         }
       } else {
         setCloudEntries([]);
+        setProfile(null);
         setCloudLoading(false);
       }
     });
@@ -165,6 +171,10 @@ export default function App() {
     setActiveCorrelation(null);
     await signOut(auth);
     setSurfaceView('landing');
+  };
+
+  const handleProfileUpdated = (next: UserProfile) => {
+    setProfile(next);
   };
 
   const scrollToEntryForm = () => {
@@ -367,7 +377,18 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {user && (
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Open settings"
+                title="Settings"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:bg-white/[0.09] hover:text-white transition-colors"
+              >
+                <Settings className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -535,6 +556,7 @@ export default function App() {
         <SleepTrendChart
           entries={entries}
           activeCorrelation={activeCorrelation}
+          targetHours={profile?.targetHours ?? 8}
           onClearCorrelation={() => setActiveCorrelation(null)}
           onSelectEntry={handleEditEntry}
         />
@@ -569,6 +591,15 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      {settingsOpen && profile && user && (
+        <SettingsPanel
+          user={user}
+          profile={profile}
+          onClose={() => setSettingsOpen(false)}
+          onUpdated={handleProfileUpdated}
+        />
+      )}
     </div>
   );
 }
