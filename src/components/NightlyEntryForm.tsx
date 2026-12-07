@@ -102,12 +102,12 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
 
   const qualityAccentClass =
     qualityTier.tone === 'emerald'
-      ? 'text-emerald-300'
+      ? 'text-[color:var(--accent-emerald)]'
       : qualityTier.tone === 'cyan'
-        ? 'text-cyan-300'
+        ? 'text-[color:var(--accent-cyan)]'
         : qualityTier.tone === 'amber'
-          ? 'text-amber-300'
-          : 'text-rose-300';
+          ? 'text-[color:var(--accent-amber)]'
+          : 'text-[color:var(--accent-rose)]';
 
   return (
     <section
@@ -116,15 +116,15 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
       className="glass-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
     >
       <div>
-        <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.07]">
+        <div className="flex items-start justify-between gap-4 pb-5 border-b border-[color:var(--border-subtle)]">
           <div>
             <h2
               id="entry-form-heading"
-              className="text-xl font-semibold tracking-tight text-white"
+              className="text-xl font-semibold tracking-tight text-[color:var(--text-primary)]"
             >
               {editingEntry ? `Edit Entry · ${formatShortDate(editingEntry.date)}` : 'Nightly Sleep Entry'}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[color:var(--text-muted)]">
               Record timing, subjective depth, and evening habits to update pattern metrics.
             </p>
           </div>
@@ -135,7 +135,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                 onCancelEdit();
                 resetDefaults();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[color:var(--text-tertiary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] transition-colors whitespace-nowrap shrink-0"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Cancel
@@ -145,7 +145,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
               type="button"
               onClick={resetDefaults}
               title="Reset form defaults"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-medium)] border border-[color:var(--border-subtle)] transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Reset
@@ -157,7 +157,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
           {/* Date + Computed Duration Summary Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <label className="block">
-              <span className="block text-xs font-medium text-slate-400 mb-1.5">
+              <span className="block text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
                 Wake Date
               </span>
               <input
@@ -165,13 +165,13 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
               />
             </label>
 
             <label className="block">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-1.5">
-                <Moon className="w-3.5 h-3.5 text-indigo-300" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
+                <Moon className="w-3.5 h-3.5 text-[color:var(--accent-indigo)]" aria-hidden="true" />
                 Lights Out
               </span>
               <input
@@ -179,13 +179,13 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                 required
                 value={bedtime}
                 onChange={(e) => setBedtime(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
               />
             </label>
 
             <label className="block">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-1.5">
-                <Sun className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
+                <Sun className="w-3.5 h-3.5 text-[color:var(--accent-amber)]" aria-hidden="true" />
                 Wake Time
               </span>
               <input
@@ -193,21 +193,21 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                 required
                 value={wakeTime}
                 onChange={(e) => setWakeTime(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
               />
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-white/[0.06] text-xs">
-            <div className="flex items-center gap-2 text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-[color:var(--border-subtle)] text-xs">
+            <div className="flex items-center gap-2 text-[color:var(--text-muted)]">
               <span>Calculated Window</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-sm font-semibold text-cyan-300">
+              <span className="font-mono tabular-nums text-sm font-semibold text-[color:var(--accent-cyan)]">
                 {formatDuration(durationMinutes)}
               </span>
             </div>
             {isOverwritingDate && (
-              <span className="text-amber-300/90 font-medium">
+              <span className="text-[color:var(--accent-amber)]/90 font-medium">
                 Entry exists for {formatShortDate(date)} — saving will update it
               </span>
             )}
@@ -217,16 +217,16 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <div className="flex items-baseline justify-between mb-2">
-                <label htmlFor="sleep-quality-range" className="text-xs font-medium text-slate-300">
+                <label htmlFor="sleep-quality-range" className="text-xs font-medium text-[color:var(--text-tertiary)]">
                   Sleep Quality
                 </label>
                 <div className="flex items-baseline gap-2">
                   <span className={`text-xs font-medium ${qualityAccentClass}`}>
                     {qualityTier.label}
                   </span>
-                  <span className="font-mono tabular-nums text-base font-semibold text-white">
+                  <span className="font-mono tabular-nums text-base font-semibold text-[color:var(--text-primary)]">
                     {quality.toFixed(1)}
-                    <span className="text-xs text-slate-500">/10</span>
+                    <span className="text-xs text-[color:var(--text-subtle)]">/10</span>
                   </span>
                 </div>
               </div>
@@ -244,12 +244,12 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
 
             <div>
               <div className="flex items-baseline justify-between mb-2">
-                <label htmlFor="morning-energy-range" className="text-xs font-medium text-slate-300">
+                <label htmlFor="morning-energy-range" className="text-xs font-medium text-[color:var(--text-tertiary)]">
                   Morning Readiness
                 </label>
-                <span className="font-mono tabular-nums text-base font-semibold text-indigo-200">
+                <span className="font-mono tabular-nums text-base font-semibold text-[color:var(--accent-indigo)]">
                   {energy.toFixed(1)}
-                  <span className="text-xs text-slate-500">/10</span>
+                  <span className="text-xs text-[color:var(--text-subtle)]">/10</span>
                 </span>
               </div>
               <input
@@ -268,7 +268,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
           {/* Sleep Latency & Interruptions */}
           <div className="grid grid-cols-2 gap-4">
             <label className="block">
-              <span className="block text-xs font-medium text-slate-400 mb-1.5">
+              <span className="block text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
                 Onset Latency (min)
               </span>
               <input
@@ -277,15 +277,15 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                 max={180}
                 value={latencyMinutes}
                 onChange={(e) => setLatencyMinutes(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
               />
             </label>
 
             <div>
-              <span className="block text-xs font-medium text-slate-400 mb-1.5">
+              <span className="block text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
                 Night Wakeups
               </span>
-              <div className="grid grid-cols-4 gap-1.5 h-10 p-1 rounded-xl bg-slate-950/60 border border-white/10">
+              <div className="grid grid-cols-4 gap-1.5 h-10 p-1 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)]">
                 {[0, 1, 2, 3].map((count) => {
                   const active = wakeups === count || (count === 3 && wakeups >= 3);
                   return (
@@ -295,8 +295,8 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                       onClick={() => setWakeups(count)}
                       className={`rounded-lg text-xs font-mono tabular-nums font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/40'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                          ? 'bg-[var(--accent-cyan-soft)] text-[color:var(--accent-cyan-bright)] border border-[color:var(--accent-cyan)]'
+                          : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] hover:bg-[var(--hover-soft)]'
                       }`}
                     >
                       {count === 3 ? '3+' : count}
@@ -310,10 +310,10 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
           {/* Pre-Sleep Habit Factors */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-300">
+              <span className="text-xs font-medium text-[color:var(--text-tertiary)]">
                 Pre-Sleep Habits & Environment
               </span>
-              <span className="text-xs font-mono tabular-nums text-slate-500">
+              <span className="text-xs font-mono tabular-nums text-[color:var(--text-subtle)]">
                 {factors.length} selected
               </span>
             </div>
@@ -331,9 +331,9 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                     className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-medium border transition-all whitespace-nowrap ${
                       selected
                         ? isPositive
-                          ? 'bg-emerald-400/12 border-emerald-400/45 text-emerald-200 shadow-[0_0_16px_-6px_rgba(52,211,153,0.45)]'
-                          : 'bg-rose-400/12 border-rose-400/45 text-rose-200 shadow-[0_0_16px_-6px_rgba(251,113,133,0.4)]'
-                        : 'bg-white/[0.025] border-white/[0.07] text-slate-400 hover:text-slate-200 hover:border-white/15'
+                          ? 'bg-[var(--accent-emerald-soft)] border-[color:var(--accent-emerald)] text-[color:var(--accent-emerald)] shadow-[0_0_16px_-6px_var(--accent-emerald-glow)]'
+                          : 'bg-[var(--accent-rose-soft)] border-[color:var(--accent-rose)] text-[color:var(--accent-rose)] shadow-[0_0_16px_-6px_var(--accent-rose)]'
+                        : 'bg-[var(--hover-soft)] border-[color:var(--border-subtle)] text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] hover:border-[color:var(--border-strong)]'
                     }`}
                   >
                     <span className="truncate">{factor.shortLabel}</span>
@@ -343,7 +343,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
                           ? isPositive
                             ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
                             : 'bg-rose-400 shadow-[0_0_8px_#fb7185]'
-                          : 'bg-slate-700'
+                          : 'bg-[color:var(--text-faint)]'
                       }`}
                     />
                   </button>
@@ -354,7 +354,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
 
           {/* Journal Reflection */}
           <label className="block">
-            <span className="block text-xs font-medium text-slate-400 mb-1.5">
+            <span className="block text-xs font-medium text-[color:var(--text-muted)] mb-1.5">
               Night Notes & Context
             </span>
             <textarea
@@ -362,7 +362,7 @@ export const NightlyEntryForm: React.FC<NightlyEntryFormProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Room temperature, dreams, late meals, or how you felt on waking..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-white/10 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20 resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm text-[color:var(--text-primary)] placeholder:text-[color:var(--text-faint)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)] resize-none"
             />
           </label>
 

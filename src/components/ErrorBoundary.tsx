@@ -24,12 +24,12 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen ambient-mesh flex items-center justify-center p-6 text-slate-100">
+        <div className="min-h-screen ambient-mesh flex items-center justify-center p-6 text-[color:var(--text-primary)]">
           <div className="glass-panel rounded-2xl p-8 max-w-md w-full text-center space-y-4">
-            <h1 className="font-display text-xl font-semibold text-white">
+            <h1 className="font-display text-xl font-semibold text-[color:var(--text-primary)]">
               Something interrupted your session
             </h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[color:var(--text-muted)]">
               Please reload the page to restore your Somnara workspace.
             </p>
             <button

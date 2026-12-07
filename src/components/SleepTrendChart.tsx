@@ -106,8 +106,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           ticks: [4, 6, 8, 10],
           getValue: (e: SleepEntry) => Number((e.durationMinutes / 60).toFixed(2)),
           formatValue: (e: SleepEntry) => formatDuration(e.durationMinutes),
-          strokeStart: '#818cf8',
-          strokeEnd: '#22d3ee',
+          strokeStart: 'var(--accent-indigo)',
+          strokeEnd: 'var(--accent-cyan)',
         };
       case 'energy':
         return {
@@ -120,8 +120,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           ticks: [2, 4, 6, 8, 10],
           getValue: (e: SleepEntry) => e.energy,
           formatValue: (e: SleepEntry) => `${e.energy.toFixed(1)} / 10`,
-          strokeStart: '#a78bfa',
-          strokeEnd: '#34d399',
+          strokeStart: 'var(--accent-indigo)',
+          strokeEnd: 'var(--accent-emerald)',
         };
       case 'latency':
         return {
@@ -134,8 +134,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           ticks: [0, 15, 30, 45],
           getValue: (e: SleepEntry) => Math.min(50, e.latencyMinutes),
           formatValue: (e: SleepEntry) => `${e.latencyMinutes} min`,
-          strokeStart: '#38bdf8',
-          strokeEnd: '#fbbf24',
+          strokeStart: 'var(--accent-cyan)',
+          strokeEnd: 'var(--accent-amber)',
         };
       case 'quality':
       default:
@@ -149,8 +149,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           ticks: [2, 4, 6, 8, 10],
           getValue: (e: SleepEntry) => e.quality,
           formatValue: (e: SleepEntry) => `${e.quality.toFixed(1)} / 10`,
-          strokeStart: '#22d3ee',
-          strokeEnd: '#34d399',
+          strokeStart: 'var(--accent-cyan)',
+          strokeEnd: 'var(--accent-emerald)',
         };
     }
   }, [metric, targetHours]);
@@ -220,27 +220,27 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
       className="glass-panel rounded-2xl p-6 sm:p-7"
     >
       {/* Header Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/[0.07]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[color:var(--border-subtle)]">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span className="text-cyan-300 font-medium">Circadian Trend Trajectory</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--text-muted)]">
+            <span className="text-[color:var(--accent-cyan)] font-medium">Circadian Trend Trajectory</span>
             {activeCorrelation && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-indigo-200">
+                <span className="text-[color:var(--accent-indigo)]">
                   Highlighting: {activeCorrelation.title}
                 </span>
                 <button
                   type="button"
                   onClick={onClearCorrelation}
-                  className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 whitespace-nowrap"
+                  className="text-[color:var(--accent-cyan)] hover:text-[color:var(--accent-cyan-bright)] underline underline-offset-2 whitespace-nowrap"
                 >
                   Clear highlight
                 </button>
               </>
             )}
           </div>
-          <h2 id="trends-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-white">
+          <h2 id="trends-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[color:var(--text-primary)]">
             {metricConfig.label}
           </h2>
         </div>
@@ -250,7 +250,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           <div
             role="tablist"
             aria-label="Trend chart metric"
-            className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08]"
+            className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-subtle)]"
           >
             {(
               [
@@ -268,8 +268,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 onClick={() => setMetric(tab.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   metric === tab.id
-                    ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35 shadow-[0_0_16px_-6px_rgba(34,211,238,0.55)]'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-[var(--accent-cyan-soft)] text-[color:var(--accent-cyan-bright)] border border-[color:var(--accent-cyan)] shadow-[0_0_16px_-6px_var(--accent-cyan-glow)]'
+                    : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] border border-transparent'
                 }`}
               >
                 {tab.label}
@@ -281,7 +281,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           <div
             role="tablist"
             aria-label="Trend chart date range"
-            className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08]"
+            className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-subtle)]"
           >
             {(
               [
@@ -300,8 +300,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 onClick={() => setRange(r.id)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-mono tabular-nums font-medium transition-colors whitespace-nowrap shrink-0 ${
                   range === r.id
-                    ? 'bg-indigo-400/20 text-indigo-200 border border-indigo-400/35'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-indigo-400/20 text-[color:var(--accent-indigo)] border border-indigo-400/35'
+                    : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] border border-transparent'
                 }`}
               >
                 {r.label}
@@ -313,17 +313,17 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
 
       {range === 'custom' && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-1.5 text-slate-400">
+          <label className="inline-flex items-center gap-1.5 text-[color:var(--text-muted)]">
             <span>From</span>
             <input
               type="date"
               value={customRange.from}
               max={customRange.to}
               onChange={(e) => setCustomRange((r) => ({ ...r, from: e.target.value }))}
-              className="h-8 px-2 rounded-lg bg-slate-950/60 border border-white/10 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70"
+              className="h-8 px-2 rounded-lg bg-[var(--bg-input)] border border-[color:var(--border-default)] font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)]"
             />
           </label>
-          <label className="inline-flex items-center gap-1.5 text-slate-400">
+          <label className="inline-flex items-center gap-1.5 text-[color:var(--text-muted)]">
             <span>to</span>
             <input
               type="date"
@@ -331,10 +331,10 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
               min={customRange.from}
               max={new Date().toISOString().slice(0, 10)}
               onChange={(e) => setCustomRange((r) => ({ ...r, to: e.target.value }))}
-              className="h-8 px-2 rounded-lg bg-slate-950/60 border border-white/10 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70"
+              className="h-8 px-2 rounded-lg bg-[var(--bg-input)] border border-[color:var(--border-default)] font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)]"
             />
           </label>
-          <span className="text-slate-500 font-mono tabular-nums">
+          <span className="text-[color:var(--text-subtle)] font-mono tabular-nums">
             {chartEntries.length} night{chartEntries.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -342,33 +342,33 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
 
       {/* Chart Area */}
       {points.length === 0 ? (
-        <div className="py-16 text-center text-sm text-slate-400">
+        <div className="py-16 text-center text-sm text-[color:var(--text-muted)]">
           Add sleep entries to visualize your multi-night trend curve.
         </div>
       ) : (
         <div className="mt-5">
           {/* Active Point Inspector Bar */}
           {activePoint && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 py-2.5 px-4 rounded-xl bg-slate-950/55 border border-white/[0.06] text-xs">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 py-2.5 px-4 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-subtle)] text-xs">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-medium text-white">
+                <span className="font-medium text-[color:var(--text-primary)]">
                   {formatWeekdayShort(activePoint.entry.date)}, {formatShortDate(activePoint.entry.date)}
                 </span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="font-mono tabular-nums font-semibold text-cyan-300">
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="font-mono tabular-nums font-semibold text-[color:var(--accent-cyan)]">
                   {metricConfig.formatValue(activePoint.entry)}
                 </span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="font-mono tabular-nums text-slate-300">
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="font-mono tabular-nums text-[color:var(--text-tertiary)]">
                   {formatTime12h(activePoint.entry.bedtime)} → {formatTime12h(activePoint.entry.wakeTime)}
                 </span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="font-mono tabular-nums text-slate-400">
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="font-mono tabular-nums text-[color:var(--text-muted)]">
                   {activePoint.entry.wakeups} wakeup{activePoint.entry.wakeups === 1 ? '' : 's'}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-[color:var(--text-muted)]">
                 {activePoint.entry.factors.length > 0 ? (
                   <span>
                     {activePoint.entry.factors.map(getFactorLabel).join(' · ')}
@@ -443,14 +443,14 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                       y1={y}
                       x2={width - pad.right}
                       y2={y}
-                      stroke="rgba(255,255,255,0.06)"
+                      stroke="var(--chart-track)"
                       strokeWidth="1"
                     />
                     <text
                       x={pad.left - 10}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-slate-500 text-[11px] font-mono tabular-nums"
+                      className="fill-[color:var(--text-subtle)] text-[11px] font-mono tabular-nums"
                     >
                       {metric === 'duration' ? `${tick}h` : tick}
                     </text>
@@ -464,7 +464,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 y1={targetY}
                 x2={width - pad.right}
                 y2={targetY}
-                stroke="rgba(52, 211, 153, 0.35)"
+                stroke="var(--chart-target)"
                 strokeDasharray="4 4"
                 strokeWidth="1.25"
               />
@@ -472,7 +472,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 x={width - pad.right}
                 y={targetY - 6}
                 textAnchor="end"
-                className="fill-emerald-300/80 text-[10px] font-mono tabular-nums"
+                className="fill-[color:var(--accent-emerald)] text-[10px] font-mono tabular-nums"
               >
                 {metricConfig.targetLabel}
               </text>
@@ -499,7 +499,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                   y1={pad.top}
                   x2={activePoint.x}
                   y2={pad.top + plotH}
-                  stroke="rgba(34, 211, 238, 0.25)"
+                  stroke="var(--chart-guide)"
                   strokeWidth="1"
                 />
               )}
@@ -510,9 +510,9 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 const dimmed = activeCorrelation && !pt.highlighted && !isHovered;
                 const nodeColor = pt.highlighted
                   ? activeCorrelation?.direction === 'negative'
-                    ? '#fb7185'
-                    : '#34d399'
-                  : '#22d3ee';
+                    ? 'var(--accent-rose)'
+                    : 'var(--accent-emerald)'
+                  : 'var(--accent-cyan)';
 
                 return (
                   <g key={pt.entry.id}>
@@ -542,8 +542,8 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                       cx={pt.x}
                       cy={pt.y}
                       r={isHovered ? 5.5 : pt.highlighted ? 5 : 3.75}
-                      fill={dimmed ? '#334155' : '#050811'}
-                      stroke={dimmed ? '#475569' : nodeColor}
+                      fill={dimmed ? 'var(--text-faint)' : 'var(--bg-base)'}
+                      stroke={dimmed ? 'var(--text-subtle)' : nodeColor}
                       strokeWidth={isHovered || pt.highlighted ? 2.5 : 2}
                       style={{ pointerEvents: 'none' }}
                     />
@@ -554,7 +554,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                         y={height - 10}
                         textAnchor="middle"
                         className={`text-[10.5px] font-mono tabular-nums ${
-                          isHovered ? 'fill-cyan-200' : 'fill-slate-500'
+                          isHovered ? 'fill-[color:var(--accent-cyan-bright)]' : 'fill-[color:var(--text-subtle)]'
                         }`}
                       >
                         {formatShortDate(pt.entry.date)}

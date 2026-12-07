@@ -62,8 +62,8 @@ export const PwaInstallBanner: React.FC = () => {
       role="status"
       className="glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 text-sm"
     >
-      <Download className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
-      <span className="flex-1 text-slate-200">
+      <Download className="w-4 h-4 text-[color:var(--accent-cyan)] shrink-0" aria-hidden="true" />
+      <span className="flex-1 text-[color:var(--text-secondary)]">
         Install Somnara for one-tap logging from your home screen.
       </span>
       <button
@@ -80,7 +80,7 @@ export const PwaInstallBanner: React.FC = () => {
           setDismissed(true);
         }}
         aria-label="Dismiss install prompt"
-        className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors"
+        className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)] hover:bg-[var(--hover-medium)] transition-colors"
       >
         <X className="w-4 h-4" aria-hidden="true" />
       </button>

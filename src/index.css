@@ -1,23 +1,189 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+ * Somnara theme tokens
+ *
+ * Every component in the app references these CSS variables (directly via
+ * arbitrary values, or via the Tailwind-generated utility classes that read
+ * from them). The active theme is controlled by toggling the `.dark` class on
+ * `<html>`.
+ * ============================================================================ */
+
 @layer base {
   :root {
     --font-display: 'Outfit', system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* Light theme (default) */
+    --bg-base: #f5f7fb;
+    --bg-elevated: #ffffff;
+    --bg-input: rgba(255, 255, 255, 0.92);
+    --bg-overlay: rgba(15, 23, 42, 0.42);
+    --bg-topbar: rgba(255, 255, 255, 0.85);
+
+    --glass-from: rgba(255, 255, 255, 0.88);
+    --glass-to: rgba(245, 247, 251, 0.78);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-shadow: 0 20px 50px -28px rgba(15, 23, 42, 0.30);
+    --glass-highlight: rgba(255, 255, 255, 0.7);
+
+    --hover-soft: rgba(15, 23, 42, 0.04);
+    --hover-medium: rgba(15, 23, 42, 0.08);
+    --hover-strong: rgba(15, 23, 42, 0.12);
+
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-default: rgba(15, 23, 42, 0.14);
+    --border-strong: rgba(15, 23, 42, 0.22);
+
+    --text-primary: #0f172a;
+    --text-secondary: #1e293b;
+    --text-tertiary: #334155;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --text-faint: #94a3b8;
+    --text-divider: #cbd5e1;
+
+    --accent-cyan: #0e7490;
+    --accent-cyan-bright: #0891b2;
+    --accent-cyan-soft: rgba(14, 116, 144, 0.14);
+    --accent-cyan-glow: rgba(14, 116, 144, 0.55);
+    --accent-emerald: #047857;
+    --accent-emerald-soft: rgba(4, 120, 87, 0.14);
+    --accent-emerald-glow: rgba(4, 120, 87, 0.45);
+    --accent-rose: #be123c;
+    --accent-rose-soft: rgba(190, 18, 60, 0.14);
+    --accent-amber: #b45309;
+    --accent-amber-soft: rgba(180, 83, 9, 0.14);
+    --accent-indigo: #4338ca;
+    --accent-indigo-bright: #4f46e5;
+    --accent-indigo-soft: rgba(67, 56, 202, 0.14);
+
+    --neon-cta-text: #ffffff;
+    --neon-cta-glow: rgba(8, 145, 178, 0.5);
+    --neon-cta-highlight: rgba(255, 255, 255, 0.55);
+
+    --shadow-color: rgba(15, 23, 42, 0.18);
+
+    --ambient-1: rgba(14, 116, 144, 0.10);
+    --ambient-2: rgba(67, 56, 202, 0.10);
+    --ambient-3: rgba(4, 120, 87, 0.07);
+
+    --chart-track: rgba(15, 23, 42, 0.06);
+    --chart-target: rgba(4, 120, 87, 0.45);
+    --chart-fill-start: rgba(14, 116, 144, 0.20);
+    --chart-fill-end: rgba(14, 116, 144, 0.0);
+    --chart-guide: rgba(14, 116, 144, 0.25);
+
+    --slider-track-start: rgba(190, 18, 60, 0.55);
+    --slider-track-mid: rgba(180, 83, 9, 0.65);
+    --slider-track-end: rgba(14, 116, 144, 0.85);
+    --slider-thumb: #ffffff;
+    --slider-thumb-border: var(--accent-cyan-bright);
+    --slider-thumb-glow: rgba(8, 145, 178, 0.7);
+
+    --quality-restorative: #0891b2;
+    --quality-peak: #047857;
+    --quality-moderate: #b45309;
+    --quality-fragmented: #be123c;
+
+    --heatmap-future: rgba(15, 23, 42, 0.025);
+    --heatmap-empty: rgba(15, 23, 42, 0.08);
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-base: #050811;
+    --bg-elevated: #0b1126;
+    --bg-input: rgba(2, 6, 23, 0.6);
+    --bg-overlay: rgba(0, 0, 0, 0.55);
+    --bg-topbar: rgba(6, 9, 20, 0.75);
+
+    --glass-from: rgba(16, 23, 42, 0.72);
+    --glass-to: rgba(10, 14, 28, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 20px 50px -24px rgba(0, 0, 0, 0.75);
+    --glass-highlight: rgba(255, 255, 255, 0.06);
+
+    --hover-soft: rgba(255, 255, 255, 0.04);
+    --hover-medium: rgba(255, 255, 255, 0.07);
+    --hover-strong: rgba(255, 255, 255, 0.10);
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #e2e8f0;
+    --text-tertiary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-subtle: #64748b;
+    --text-faint: #475569;
+    --text-divider: #334155;
+
+    --accent-cyan: #22d3ee;
+    --accent-cyan-bright: #67e8f9;
+    --accent-cyan-soft: rgba(34, 211, 238, 0.16);
+    --accent-cyan-glow: rgba(34, 211, 238, 0.55);
+    --accent-emerald: #34d399;
+    --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+    --accent-emerald-glow: rgba(52, 211, 153, 0.45);
+    --accent-rose: #fb7185;
+    --accent-rose-soft: rgba(251, 113, 133, 0.14);
+    --accent-amber: #fbbf24;
+    --accent-amber-soft: rgba(251, 191, 36, 0.14);
+    --accent-indigo: #a5b4fc;
+    --accent-indigo-bright: #c7d2fe;
+    --accent-indigo-soft: rgba(165, 180, 252, 0.14);
+
+    --neon-cta-text: #030712;
+    --neon-cta-glow: rgba(34, 211, 238, 0.52);
+    --neon-cta-highlight: rgba(255, 255, 255, 0.45);
+
+    --shadow-color: rgba(0, 0, 0, 0.4);
+
+    --ambient-1: rgba(34, 211, 238, 0.14);
+    --ambient-2: rgba(129, 140, 248, 0.14);
+    --ambient-3: rgba(45, 212, 191, 0.08);
+
+    --chart-track: rgba(255, 255, 255, 0.06);
+    --chart-target: rgba(52, 211, 153, 0.35);
+    --chart-fill-start: rgba(34, 211, 238, 0.28);
+    --chart-fill-end: rgba(34, 211, 238, 0.0);
+    --chart-guide: rgba(34, 211, 238, 0.25);
+
+    --slider-track-start: rgba(251, 113, 133, 0.6);
+    --slider-track-mid: rgba(251, 191, 36, 0.7);
+    --slider-track-end: rgba(34, 211, 238, 0.9);
+    --slider-thumb: #f8fafc;
+    --slider-thumb-border: var(--accent-cyan);
+    --slider-thumb-glow: rgba(34, 211, 238, 0.85);
+
+    --quality-restorative: var(--accent-cyan);
+    --quality-peak: var(--accent-emerald);
+    --quality-moderate: var(--accent-amber);
+    --quality-fragmented: var(--accent-rose);
+
+    --heatmap-future: rgba(255, 255, 255, 0.015);
+    --heatmap-empty: rgba(255, 255, 255, 0.06);
+
+    color-scheme: dark;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color-scheme: dark;
   }
 
   body {
-    background-color: #050811;
-    color: #eef2ff;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -31,50 +197,38 @@
 
 /* Smooth glassmorphism surfaces & subtle neon accents */
 .glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(16, 23, 42, 0.72) 0%,
-    rgba(10, 14, 28, 0.58) 100%
-  );
+  background: linear-gradient(145deg, var(--glass-from) 0%, var(--glass-to) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -24px rgba(0, 0, 0, 0.75);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .glass-panel-interactive {
-  background: linear-gradient(
-    145deg,
-    rgba(17, 25, 46, 0.74) 0%,
-    rgba(10, 14, 28, 0.62) 100%
-  );
+  background: linear-gradient(145deg, var(--glass-from) 0%, var(--glass-to) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 18px 40px -22px rgba(0, 0, 0, 0.75);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel-interactive:hover {
-  border-color: rgba(34, 211, 238, 0.28);
+  border-color: var(--accent-cyan-soft);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-    0 0 28px -10px rgba(34, 211, 238, 0.22),
-    0 20px 44px -20px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 0 28px -10px var(--accent-cyan-glow),
+    0 20px 44px -20px var(--shadow-color);
 }
 
 .neon-cta {
-  background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 48%, #818cf8 100%);
-  color: #030712;
+  background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-cyan-bright) 48%, var(--accent-indigo) 100%);
+  color: var(--neon-cta-text);
   box-shadow:
-    0 0 24px -4px rgba(34, 211, 238, 0.52),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    0 0 24px -4px var(--neon-cta-glow),
+    inset 0 1px 0 0 var(--neon-cta-highlight);
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,8 +237,8 @@
 .neon-cta:hover {
   filter: brightness(1.06);
   box-shadow:
-    0 0 32px -2px rgba(34, 211, 238, 0.68),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+    0 0 32px -2px var(--neon-cta-glow),
+    inset 0 1px 0 0 var(--neon-cta-highlight);
 }
 
 .neon-cta:active {
@@ -93,9 +247,9 @@
 
 .ambient-mesh {
   background-image:
-    radial-gradient(ellipse 65% 45% at 18% -5%, rgba(34, 211, 238, 0.14), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 86% 6%, rgba(129, 140, 248, 0.14), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 50% 98%, rgba(45, 212, 191, 0.08), transparent 70%);
+    radial-gradient(ellipse 65% 45% at 18% -5%, var(--ambient-1), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 86% 6%, var(--ambient-2), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 50% 98%, var(--ambient-3), transparent 70%);
 }
 
 /* Custom range slider for glowing sleep quality input */
@@ -109,7 +263,10 @@ input[type='range'].neon-slider {
 input[type='range'].neon-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(251, 113, 133, 0.6) 0%, rgba(251, 191, 36, 0.7) 48%, rgba(34, 211, 238, 0.9) 100%);
+  background: linear-gradient(90deg,
+    var(--slider-track-start) 0%,
+    var(--slider-track-mid) 48%,
+    var(--slider-track-end) 100%);
 }
 
 input[type='range'].neon-slider::-webkit-slider-thumb {
@@ -119,9 +276,9 @@ input[type='range'].neon-slider::-webkit-slider-thumb {
   height: 20px;
   margin-top: -7px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2px solid #22d3ee;
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+  background: var(--slider-thumb);
+  border: 2px solid var(--slider-thumb-border);
+  box-shadow: 0 0 14px var(--slider-thumb-glow);
   transition: transform 150ms ease;
 }
 

@@ -31,13 +31,13 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
     <section id="correlations" aria-labelledby="correlations-heading" className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-medium text-cyan-300">
+          <span className="text-xs font-medium text-[color:var(--accent-cyan)]">
             Habit & Timing Analytics
           </span>
-          <h2 id="correlations-heading" className="mt-1 text-2xl font-semibold tracking-tight text-white">
+          <h2 id="correlations-heading" className="mt-1 text-2xl font-semibold tracking-tight text-[color:var(--text-primary)]">
             Correlation Highlights
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[color:var(--text-muted)]">
             Measured quality, duration, and onset deltas across your logged nights. Select any card to highlight matching nights.
           </p>
         </div>
@@ -45,7 +45,7 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
         <div
           role="tablist"
           aria-label="Filter correlation polarity"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08] self-start sm:self-auto"
+          className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-subtle)] self-start sm:self-auto"
         >
           {(
             [
@@ -62,8 +62,8 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
               onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 filter === tab.id
-                  ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  ? 'bg-[var(--accent-cyan-soft)] text-[color:var(--accent-cyan-bright)] border border-[color:var(--accent-cyan)]'
+                  : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] border border-transparent'
               }`}
             >
               {tab.label}
@@ -74,13 +74,13 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
 
       {correlations.length === 0 ? (
         <div className="glass-panel rounded-2xl p-8 text-center">
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-[color:var(--text-tertiary)]">
             Log at least 4 nights with varied habits or bedtimes to surface reliable habit correlations.
           </p>
         </div>
       ) : visibleCorrelations.length === 0 ? (
         <div className="glass-panel rounded-2xl p-8 text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-[color:var(--text-muted)]">
             No {filter === 'positive' ? 'restorative boosters' : 'sleep disruptors'} detected yet in this dataset.
           </p>
         </div>
@@ -92,10 +92,10 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
             const isNegative = item.direction === 'negative';
 
             const deltaTextColor = isPositive
-              ? 'text-emerald-300'
+              ? 'text-[color:var(--accent-emerald)]'
               : isNegative
-                ? 'text-rose-300'
-                : 'text-slate-300';
+                ? 'text-[color:var(--accent-rose)]'
+                : 'text-[color:var(--text-tertiary)]';
 
             const barWidthWith = Math.min(100, Math.max(10, (item.withAvgQuality / 10) * 100));
             const barWidthWithout = Math.min(
@@ -111,19 +111,19 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
                 aria-pressed={isSelected}
                 className={`glass-panel-interactive rounded-2xl p-5 text-left flex flex-col justify-between gap-4 ${
                   isSelected
-                    ? 'border-cyan-400/60 shadow-[0_0_28px_-8px_rgba(34,211,238,0.45)]'
+                    ? 'border-cyan-400/60 shadow-[0_0_28px_-8px_var(--accent-cyan-glow)]'
                     : ''
                 }`}
               >
                 <div className="w-full">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-[color:var(--text-muted)]">
                         <span>{item.category === 'timing' ? 'Circadian Timing' : 'Pre-Sleep Factor'}</span>
                         <span aria-hidden="true"> · </span>
                         <span className="font-mono tabular-nums">{item.sampleWith} nights</span>
                       </div>
-                      <h3 className="mt-1 text-base font-semibold text-white">
+                      <h3 className="mt-1 text-base font-semibold text-[color:var(--text-primary)]">
                         {item.title}
                       </h3>
                     </div>
@@ -141,21 +141,21 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
                     </div>
                   </div>
 
-                  <p className="mt-2.5 text-sm text-slate-300 leading-relaxed">
+                  <p className="mt-2.5 text-sm text-[color:var(--text-tertiary)] leading-relaxed">
                     {item.summary}
                   </p>
                 </div>
 
                 {/* Comparison Bars */}
-                <div className="w-full pt-3 border-t border-white/[0.06] space-y-2.5">
+                <div className="w-full pt-3 border-t border-[color:var(--border-subtle)] space-y-2.5">
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-400">With factor</span>
-                      <span className="font-mono tabular-nums text-slate-200">
+                      <span className="text-[color:var(--text-muted)]">With factor</span>
+                      <span className="font-mono tabular-nums text-[color:var(--text-secondary)]">
                         {item.withAvgQuality.toFixed(1)}/10
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-slate-950/70 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[var(--bg-input)] overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           isPositive
@@ -169,35 +169,35 @@ export const CorrelationHighlights: React.FC<CorrelationHighlightsProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="text-slate-500">Without factor</span>
-                      <span className="font-mono tabular-nums text-slate-400">
+                      <span className="text-[color:var(--text-subtle)]">Without factor</span>
+                      <span className="font-mono tabular-nums text-[color:var(--text-muted)]">
                         {item.withoutAvgQuality.toFixed(1)}/10
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-slate-950/70 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[var(--bg-input)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-slate-600"
+                        className="h-full rounded-full bg-[color:var(--text-subtle)]"
                         style={{ width: `${barWidthWithout}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 pt-1 text-xs font-mono tabular-nums text-slate-400">
+                  <div className="flex items-center justify-between gap-3 pt-1 text-xs font-mono tabular-nums text-[color:var(--text-muted)]">
                     <span>
                       Duration{' '}
-                      <strong className="font-medium text-slate-200">
+                      <strong className="font-medium text-[color:var(--text-secondary)]">
                         {item.durationDeltaMinutes >= 0 ? '+' : ''}
                         {item.durationDeltaMinutes}m
                       </strong>
                     </span>
                     <span>
                       Onset{' '}
-                      <strong className="font-medium text-slate-200">
+                      <strong className="font-medium text-[color:var(--text-secondary)]">
                         {item.latencyDeltaMinutes >= 0 ? '+' : ''}
                         {item.latencyDeltaMinutes}m
                       </strong>
                     </span>
-                    <span className="text-cyan-300/90 font-sans font-medium">
+                    <span className="text-[color:var(--accent-cyan)]/90 font-sans font-medium">
                       {isSelected ? 'Highlighted' : 'Inspect'}
                     </span>
                   </div>

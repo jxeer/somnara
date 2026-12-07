@@ -92,10 +92,10 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
       className="glass-panel rounded-2xl p-6 sm:p-7"
     >
       {/* Header & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/[0.07]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[color:var(--border-subtle)]">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span className="text-cyan-300 font-medium">Sleep Archive</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--text-muted)]">
+            <span className="text-[color:var(--accent-cyan)] font-medium">Sleep Archive</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
               {filteredEntries.length} of {entries.length} entries shown
@@ -103,18 +103,18 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
             {activeCorrelation && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-indigo-200">Filtered by: {activeCorrelation.title}</span>
+                <span className="text-[color:var(--accent-indigo)]">Filtered by: {activeCorrelation.title}</span>
                 <button
                   type="button"
                   onClick={onClearCorrelation}
-                  className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 whitespace-nowrap"
+                  className="text-[color:var(--accent-cyan)] hover:text-[color:var(--accent-cyan-bright)] underline underline-offset-2 whitespace-nowrap"
                 >
                   Clear
                 </button>
               </>
             )}
           </div>
-          <h2 id="journal-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-white">
+          <h2 id="journal-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[color:var(--text-primary)]">
             Nightly Sleep Log
           </h2>
         </div>
@@ -125,9 +125,9 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--text-secondary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] transition-colors whitespace-nowrap shrink-0"
               >
-                <Upload className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-[color:var(--accent-cyan)]" aria-hidden="true" />
                 Import CSV
               </button>
               <input
@@ -148,9 +148,9 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
             type="button"
             onClick={onExportCsv}
             disabled={entries.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--text-secondary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[color:var(--accent-cyan)]" aria-hidden="true" />
             Export CSV
           </button>
 
@@ -160,9 +160,9 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                 type="button"
                 onClick={onExportBackup}
                 disabled={entries.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--text-secondary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
-                <FileJson className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                <FileJson className="w-3.5 h-3.5 text-[color:var(--accent-cyan)]" aria-hidden="true" />
                 Backup
               </button>
               {onImportBackup && (
@@ -170,9 +170,9 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                   <button
                     type="button"
                     onClick={() => backupInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--text-secondary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Archive className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                    <Archive className="w-3.5 h-3.5 text-[color:var(--accent-cyan)]" aria-hidden="true" />
                     Restore
                   </button>
                   <input
@@ -195,7 +195,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
           <button
             type="button"
             onClick={onResetSampleData}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--text-tertiary)] bg-[var(--hover-soft)] hover:bg-[var(--hover-strong)] border border-[color:var(--border-default)] transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Restore Sample Data
@@ -217,7 +217,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="px-2.5 py-2 rounded-xl text-xs text-slate-400 hover:text-slate-200 whitespace-nowrap shrink-0"
+                  className="px-2.5 py-2 rounded-xl text-xs text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] whitespace-nowrap shrink-0"
                 >
                   Cancel
                 </button>
@@ -226,7 +226,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-300/90 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 transition-colors whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-[color:var(--accent-rose)]/90 hover:text-[color:var(--accent-rose)] bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 transition-colors whitespace-nowrap shrink-0"
               >
                 Clear All
               </button>
@@ -239,7 +239,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
       <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search
-            className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[color:var(--text-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -248,14 +248,14 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search notes, date, or habits..."
             aria-label="Search sleep log entries"
-            className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-slate-950/60 border border-white/10 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+            className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm text-[color:var(--text-primary)] placeholder:text-[color:var(--text-subtle)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
           />
         </div>
 
         <div
           role="tablist"
           aria-label="Filter entries by sleep quality tier"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-950/70 border border-white/[0.08] self-start md:self-auto"
+          className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-subtle)] self-start md:self-auto"
         >
           {(
             [
@@ -273,8 +273,8 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
               onClick={() => setTierFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 tierFilter === tab.id
-                  ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  ? 'bg-[var(--accent-cyan-soft)] text-[color:var(--accent-cyan-bright)] border border-[color:var(--accent-cyan)]'
+                  : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-secondary)] border border-transparent'
               }`}
             >
               {tab.label}
@@ -286,7 +286,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
       {/* Data Table (desktop) + Cards (mobile) */}
       {filteredEntries.length === 0 ? (
         <div className="py-14 text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-[color:var(--text-muted)]">
             {entries.length === 0
               ? 'Your sleep journal is empty. Use the Nightly Sleep Entry form above to log your first night.'
               : 'No logged nights match your current search or filter.'}
@@ -298,7 +298,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
           <div className="mt-5 hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-xs font-medium text-slate-400">
+                <tr className="border-b border-[color:var(--border-subtle)] text-xs font-medium text-[color:var(--text-muted)]">
                   <th className="py-3 pr-4">Date</th>
                   <th className="py-3 px-4">Window</th>
                   <th className="py-3 px-4 text-right">Duration</th>
@@ -313,32 +313,32 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                   const tier = getQualityTier(entry.quality);
                   const tierTextColor =
                     tier.tone === 'emerald'
-                      ? 'text-emerald-300'
+                      ? 'text-[color:var(--accent-emerald)]'
                       : tier.tone === 'cyan'
-                        ? 'text-cyan-300'
+                        ? 'text-[color:var(--accent-cyan)]'
                         : tier.tone === 'amber'
-                          ? 'text-amber-300'
-                          : 'text-rose-300';
+                          ? 'text-[color:var(--accent-amber)]'
+                          : 'text-[color:var(--accent-rose)]';
 
                   return (
                     <tr
                       key={entry.id}
-                      className="group hover:bg-white/[0.03] transition-colors align-top"
+                      className="group hover:bg-[var(--hover-soft)] transition-colors align-top"
                     >
                       <td className="py-3.5 pr-4 whitespace-nowrap">
-                        <div className="font-medium text-slate-100">
+                        <div className="font-medium text-[color:var(--text-primary)]">
                           {formatShortDate(entry.date)}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[color:var(--text-subtle)]">
                           {formatWeekdayShort(entry.date)}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono tabular-nums text-xs text-[color:var(--text-tertiary)]">
                         {formatTime12h(entry.bedtime)} → {formatTime12h(entry.wakeTime)}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums font-medium text-slate-200">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums font-medium text-[color:var(--text-secondary)]">
                         {formatDuration(entry.durationMinutes)}
                       </td>
 
@@ -346,25 +346,25 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                         <span className={`font-mono tabular-nums font-semibold ${tierTextColor}`}>
                           {entry.quality.toFixed(1)}
                         </span>
-                        <span className="text-xs text-slate-500 ml-1.5">{tier.label}</span>
+                        <span className="text-xs text-[color:var(--text-subtle)] ml-1.5">{tier.label}</span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums text-xs text-slate-300">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums text-xs text-[color:var(--text-tertiary)]">
                         {entry.latencyMinutes}m · {entry.wakeups}x
                       </td>
 
                       <td className="py-3.5 px-4 max-w-sm">
                         {entry.factors.length > 0 && (
-                          <div className="text-xs text-cyan-200/85">
+                          <div className="text-xs text-[color:var(--accent-cyan-bright)]/85">
                             {entry.factors.map(getFactorLabel).join(' · ')}
                           </div>
                         )}
                         {entry.notes ? (
-                          <p className="mt-0.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                          <p className="mt-0.5 text-xs text-[color:var(--text-muted)] line-clamp-2 leading-relaxed">
                             {entry.notes}
                           </p>
                         ) : (
-                          <span className="text-xs text-slate-600">No notes</span>
+                          <span className="text-xs text-[color:var(--text-faint)]">No notes</span>
                         )}
                       </td>
 
@@ -374,7 +374,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                             type="button"
                             onClick={() => onEdit(entry)}
                             aria-label={`Edit sleep entry for ${entry.date}`}
-                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
+                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--accent-cyan-bright)] hover:bg-[var(--hover-medium)] transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -382,7 +382,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                             type="button"
                             onClick={() => onDelete(entry.id)}
                             aria-label={`Delete sleep entry for ${entry.date}`}
-                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--accent-rose)] hover:bg-rose-500/15 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -401,23 +401,23 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
               const tier = getQualityTier(entry.quality);
               const tierTextColor =
                 tier.tone === 'emerald'
-                  ? 'text-emerald-300'
+                  ? 'text-[color:var(--accent-emerald)]'
                   : tier.tone === 'cyan'
-                    ? 'text-cyan-300'
+                    ? 'text-[color:var(--accent-cyan)]'
                     : tier.tone === 'amber'
-                      ? 'text-amber-300'
-                      : 'text-rose-300';
+                      ? 'text-[color:var(--accent-amber)]'
+                      : 'text-[color:var(--accent-rose)]';
               return (
                 <li
                   key={entry.id}
-                  className="rounded-xl border border-white/[0.07] bg-slate-950/40 p-4 space-y-3"
+                  className="rounded-xl border border-[color:var(--border-subtle)] bg-[var(--bg-input)] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="font-medium text-slate-100">
+                      <div className="font-medium text-[color:var(--text-primary)]">
                         {formatShortDate(entry.date)}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-[color:var(--text-subtle)]">
                         {formatWeekdayShort(entry.date)}
                       </div>
                     </div>
@@ -425,44 +425,44 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                       <div className={`font-mono tabular-nums text-lg font-semibold ${tierTextColor}`}>
                         {entry.quality.toFixed(1)}
                       </div>
-                      <div className="text-[11px] text-slate-500">{tier.label}</div>
+                      <div className="text-[11px] text-[color:var(--text-subtle)]">{tier.label}</div>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
-                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Window</div>
-                      <div className="text-slate-200 mt-0.5">
+                    <div className="rounded-lg bg-[var(--bg-input)] border border-[color:var(--border-subtle)] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[color:var(--text-subtle)]">Window</div>
+                      <div className="text-[color:var(--text-secondary)] mt-0.5">
                         {formatTime12h(entry.bedtime)} → {formatTime12h(entry.wakeTime)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Duration</div>
-                      <div className="text-slate-200 mt-0.5">{formatDuration(entry.durationMinutes)}</div>
+                    <div className="rounded-lg bg-[var(--bg-input)] border border-[color:var(--border-subtle)] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[color:var(--text-subtle)]">Duration</div>
+                      <div className="text-[color:var(--text-secondary)] mt-0.5">{formatDuration(entry.durationMinutes)}</div>
                     </div>
-                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.06] px-2.5 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-500">Onset · Wakeups</div>
-                      <div className="text-slate-200 mt-0.5">
+                    <div className="rounded-lg bg-[var(--bg-input)] border border-[color:var(--border-subtle)] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[color:var(--text-subtle)]">Onset · Wakeups</div>
+                      <div className="text-[color:var(--text-secondary)] mt-0.5">
                         {entry.latencyMinutes}m · {entry.wakeups}x
                       </div>
                     </div>
                   </div>
 
                   {entry.factors.length > 0 && (
-                    <div className="text-xs text-cyan-200/85">
+                    <div className="text-xs text-[color:var(--accent-cyan-bright)]/85">
                       {entry.factors.map(getFactorLabel).join(' · ')}
                     </div>
                   )}
                   {entry.notes && (
-                    <p className="text-xs text-slate-400 leading-relaxed">{entry.notes}</p>
+                    <p className="text-xs text-[color:var(--text-muted)] leading-relaxed">{entry.notes}</p>
                   )}
 
-                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-white/[0.06]">
+                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-[color:var(--border-subtle)]">
                     <button
                       type="button"
                       onClick={() => onEdit(entry)}
                       aria-label={`Edit sleep entry for ${entry.date}`}
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--accent-cyan-bright)] hover:bg-[var(--hover-medium)] transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -470,7 +470,7 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
                       type="button"
                       onClick={() => onDelete(entry.id)}
                       aria-label={`Delete sleep entry for ${entry.date}`}
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors"
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--accent-rose)] hover:bg-rose-500/15 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

@@ -287,3 +287,37 @@ describe('parseBackupJson', () => {
     expect(result.errors.length).toBeGreaterThan(0);
   });
 });
+
+describe('theme tokens', () => {
+  it('exposes a complete set of light + dark variables', () => {
+    // We can't import a DOM, but we can at least confirm that the CSS file
+    // contains both variants of every required semantic token. This is a
+    // smoke test against accidental theme drift in future edits.
+    const fs = require('fs');
+    const path = require('path');
+    const cssPath = path.resolve(__dirname, '../../index.css');
+    const css = fs.readFileSync(cssPath, 'utf-8');
+    const tokens = [
+      '--bg-base',
+      '--bg-elevated',
+      '--bg-input',
+      '--text-primary',
+      '--text-secondary',
+      '--text-muted',
+      '--accent-cyan',
+      '--accent-emerald',
+      '--accent-rose',
+      '--accent-amber',
+      '--accent-indigo',
+      '--border-subtle',
+      '--hover-soft',
+      '--hover-medium',
+      '--hover-strong',
+    ];
+    for (const t of tokens) {
+      const lightCount = (css.match(new RegExp(`${t}:`, 'g')) ?? []).length;
+      // We expect at least 2 declarations per token (one in :root, one in .dark)
+      expect(lightCount).toBeGreaterThanOrEqual(2);
+    }
+  });
+});

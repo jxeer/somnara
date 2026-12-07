@@ -24,11 +24,11 @@ function isoDate(d: Date): string {
 }
 
 function colorFor(quality: number): string {
-  if (quality >= 8.5) return '#34D399';
-  if (quality >= 7.5) return '#22D3EE';
-  if (quality >= 6) return '#818CF8';
-  if (quality >= 4) return '#FBBF24';
-  return '#FB7185';
+  if (quality >= 8.5) return 'var(--quality-peak)';
+  if (quality >= 7.5) return 'var(--quality-restorative)';
+  if (quality >= 6) return 'var(--accent-indigo)';
+  if (quality >= 4) return 'var(--quality-moderate)';
+  return 'var(--quality-fragmented)';
 }
 
 export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks = 26, onSelectEntry }) => {
@@ -93,17 +93,17 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
       aria-labelledby="heatmap-heading"
       className="glass-panel rounded-2xl p-6 sm:p-7"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-white/[0.07]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[color:var(--border-subtle)]">
         <div>
-          <span className="text-xs font-medium text-cyan-300">Sleep Quality Map</span>
-          <h2 id="heatmap-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-white">
+          <span className="text-xs font-medium text-[color:var(--accent-cyan)]">Sleep Quality Map</span>
+          <h2 id="heatmap-heading" className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[color:var(--text-primary)]">
             Last {weeks} weeks
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[color:var(--text-muted)]">
             Each cell is one night. Hover or focus to inspect.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+        <div className="flex items-center gap-2 text-[11px] text-[color:var(--text-muted)]">
           <span>Low</span>
           <span className="inline-flex items-center gap-1">
             {[
@@ -140,7 +140,7 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
               key={`${m.weekIndex}-${m.label}`}
               x={m.weekIndex * (cell + gap)}
               y={labelHeight - 4}
-              className="fill-slate-500 text-[10px] font-mono"
+              className="fill-[color:var(--text-subtle)] text-[10px] font-mono"
             >
               {m.label}
             </text>
@@ -152,7 +152,7 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
               key={`day-${d}`}
               x={0}
               y={labelHeight + dayLabelsHeight + d * (cell + gap) - 2}
-              className="fill-slate-600 text-[9px] font-mono"
+              className="fill-[color:var(--text-faint)] text-[9px] font-mono"
             >
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]}
             </text>
@@ -168,8 +168,8 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
               const fill = hasEntry
                 ? colorFor(c.quality as number)
                 : c.inFuture
-                  ? 'rgba(255,255,255,0.015)'
-                  : 'rgba(255,255,255,0.06)';
+                  ? 'var(--heatmap-future)'
+                  : 'var(--heatmap-empty)';
               const matchingEntry = hasEntry
                 ? entries.find((e) => e.date === c.iso)
                 : null;
@@ -205,7 +205,7 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
                     height={cell}
                     rx={2}
                     fill={fill}
-                    stroke={isHovered ? 'rgba(34,211,238,0.7)' : 'transparent'}
+                    stroke={isHovered ? 'var(--accent-cyan)' : 'transparent'}
                     strokeWidth={1}
                   />
                 </g>
@@ -216,10 +216,10 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
       </div>
 
       {/* Live region for hover */}
-      <div aria-live="polite" className="mt-3 min-h-[1.25rem] text-xs text-slate-300">
+      <div aria-live="polite" className="mt-3 min-h-[1.25rem] text-xs text-[color:var(--text-tertiary)]">
         {hoveredEntry ? (
           <span>
-            <strong className="text-white">{formatShortDate(hoveredEntry.date)}</strong>
+            <strong className="text-[color:var(--text-primary)]">{formatShortDate(hoveredEntry.date)}</strong>
             <span aria-hidden="true"> · </span>
             <span className="font-mono tabular-nums">{hoveredEntry.quality.toFixed(1)}/10</span>
             <span aria-hidden="true"> · </span>
@@ -228,7 +228,7 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
             </span>
           </span>
         ) : hoveredIso ? (
-          <span className="text-slate-500">{hoveredIso} · no entry logged</span>
+          <span className="text-[color:var(--text-subtle)]">{hoveredIso} · no entry logged</span>
         ) : null}
       </div>
     </section>

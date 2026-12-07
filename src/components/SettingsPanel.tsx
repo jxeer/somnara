@@ -166,15 +166,15 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         ref={dialogRef}
         className="glass-panel w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-6 space-y-5 animate-in"
       >
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.07]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[color:var(--border-subtle)]">
           <div>
             <h2
               id="settings-heading"
-              className="text-lg font-semibold tracking-tight text-white"
+              className="text-lg font-semibold tracking-tight text-[color:var(--text-primary)]"
             >
               Settings
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[color:var(--text-muted)]">
               Stored privately in your Firestore profile.
             </p>
           </div>
@@ -184,7 +184,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             disabled={saving}
             data-autofocus
             aria-label="Close settings"
-            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.07] disabled:opacity-50 transition-colors"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)] hover:bg-[var(--hover-medium)] disabled:opacity-50 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -192,7 +192,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
         <form onSubmit={handleSave} className="space-y-4">
           <label className="block">
-            <span className="block text-xs font-medium text-slate-300 mb-1.5">
+            <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
               Display name
             </span>
             <input
@@ -201,12 +201,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               maxLength={100}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
             />
           </label>
 
           <label className="block">
-            <span className="block text-xs font-medium text-slate-300 mb-1.5">
+            <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
               Sleep target (hours per night)
             </span>
             <input
@@ -217,31 +217,31 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               required
               value={targetHours}
               onChange={(e) => setTargetHours(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
             />
-            <span className="block mt-1 text-[11px] text-slate-500">
+            <span className="block mt-1 text-[11px] text-[color:var(--text-subtle)]">
               Drives the trend chart's duration target line.
             </span>
           </label>
 
           <label className="block">
-            <span className="block text-xs font-medium text-slate-300 mb-1.5">
+            <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
               Target bedtime
             </span>
             <input
               type="time"
               value={targetBedtime}
               onChange={(e) => setTargetBedtime(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
             />
-            <span className="block mt-1 text-[11px] text-slate-500">
+            <span className="block mt-1 text-[11px] text-[color:var(--text-subtle)]">
               Used as the default for bedtime reminders and the correlation rule.
             </span>
           </label>
 
           <label className="block">
-            <span className="block text-xs font-medium text-slate-300 mb-1.5">
-              Avatar URL <span className="text-slate-500">(optional)</span>
+            <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
+              Avatar URL <span className="text-[color:var(--text-subtle)]">(optional)</span>
             </span>
             <input
               type="url"
@@ -249,18 +249,18 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               value={photoURL}
               onChange={(e) => setPhotoURL(e.target.value)}
               placeholder="https://…"
-              className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm text-[color:var(--text-primary)] placeholder:text-[color:var(--text-faint)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
             />
           </label>
 
-          <div className="pt-4 border-t border-white/[0.06] space-y-3">
+          <div className="pt-4 border-t border-[color:var(--border-subtle)] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                  <Bell className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                <span className="flex items-center gap-2 text-xs font-medium text-[color:var(--text-tertiary)]">
+                  <Bell className="w-3.5 h-3.5 text-[color:var(--accent-cyan)]" aria-hidden="true" />
                   Bedtime reminder
                 </span>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-[color:var(--text-subtle)]">
                   {supportsNotifications()
                     ? 'Local browser notification — nothing leaves your device.'
                     : 'Your browser does not support notifications.'}
@@ -272,7 +272,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 aria-checked={reminder.enabled}
                 onClick={() => handleToggleReminder(!reminder.enabled)}
                 className={`relative h-6 w-11 rounded-full transition-colors ${
-                  reminder.enabled ? 'bg-cyan-400/70' : 'bg-white/10'
+                  reminder.enabled ? 'bg-[var(--accent-cyan)]' : 'bg-white/10'
                 }`}
               >
                 <span
@@ -286,19 +286,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             {reminder.enabled && (
               <div className="space-y-3 pl-1">
                 <label className="block">
-                  <span className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
                     Remind me at
                   </span>
                   <input
                     type="time"
                     value={reminder.time}
                     onChange={(e) => setReminder((r) => ({ ...r, time: e.target.value }))}
-                    className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+                    className="w-full h-10 px-3 rounded-xl bg-[var(--bg-input)] border border-[color:var(--border-default)] text-sm font-mono tabular-nums text-[color:var(--text-primary)] focus:outline-none focus:border-[color:var(--accent-cyan)] focus:ring-2 focus:ring-[color:var(--accent-cyan-glow)]"
                   />
                 </label>
 
                 <div>
-                  <span className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <span className="block text-xs font-medium text-[color:var(--text-tertiary)] mb-1.5">
                     On days
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -311,8 +311,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                           onClick={() => handleReminderDayToggle(idx)}
                           className={`h-9 min-w-[44px] px-2.5 rounded-lg text-xs font-medium transition-colors ${
                             active
-                              ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-400/35'
-                              : 'bg-white/[0.04] text-slate-400 border border-white/10 hover:text-slate-200'
+                              ? 'bg-[var(--accent-cyan-soft)] text-[color:var(--accent-cyan-bright)] border border-[color:var(--accent-cyan)]'
+                              : 'bg-[var(--hover-soft)] text-[color:var(--text-muted)] border border-[color:var(--border-default)] hover:text-[color:var(--text-secondary)]'
                           }`}
                         >
                           {label}
@@ -320,7 +320,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       );
                     })}
                   </div>
-                  <p className="mt-1.5 text-[11px] text-slate-500">
+                  <p className="mt-1.5 text-[11px] text-[color:var(--text-subtle)]">
                     {reminder.days.length === 0
                       ? 'All 7 days (deselect specific days to skip one).'
                       : `${reminder.days.length} day${reminder.days.length === 1 ? '' : 's'} selected.`}
@@ -331,7 +331,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleTestReminder}
-                    className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                    className="text-xs font-medium text-[color:var(--accent-cyan)] hover:text-[color:var(--accent-cyan-bright)] underline underline-offset-2"
                   >
                     Send a test notification
                   </button>
@@ -340,24 +340,24 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             )}
 
             {reminderMsg && (
-              <p role="status" className="text-[11px] text-slate-400">
+              <p role="status" className="text-[11px] text-[color:var(--text-muted)]">
                 {reminderMsg}
               </p>
             )}
           </div>
 
           {error && (
-            <p role="alert" className="text-xs text-rose-300">
+            <p role="alert" className="text-xs text-[color:var(--accent-rose)]">
               {error}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.06]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[color:var(--border-subtle)]">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-[color:var(--text-tertiary)] hover:text-[color:var(--text-primary)] hover:bg-[var(--hover-medium)] disabled:opacity-50 transition-colors"
             >
               Cancel
             </button>

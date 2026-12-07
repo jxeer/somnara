@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { Flame, LogOut, Settings, UserCheck } from 'lucide-react';
+import { Flame, LogOut, Moon, Settings, Sun, UserCheck } from 'lucide-react';
 import { CalendarHeatmap } from './components/CalendarHeatmap';
 import { CorrelationHighlights } from './components/CorrelationHighlights';
 import { LandingPage } from './components/LandingPage';
@@ -12,6 +12,8 @@ import { SleepLogTable } from './components/SleepLogTable';
 import { SleepTrendChart } from './components/SleepTrendChart';
 import { SomnaraLogo } from './components/SomnaraLogo';
 import { WeeklySummarySection } from './components/WeeklySummarySection';
+import { ThemeToggle } from './components/ThemeToggle';
+import { useTheme } from './lib/theme';
 import { createSeedSleepEntries } from './data/seedSleepData';
 import { auth, googleProvider } from './lib/firebase';
 import {
@@ -58,6 +60,7 @@ function loadDemoEntries(): SleepEntry[] {
 }
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -436,7 +439,7 @@ export default function App() {
       <div className="min-h-screen ambient-mesh flex items-center justify-center p-6">
         <div className="glass-panel rounded-2xl px-7 py-5 flex items-center gap-3">
           <SomnaraLogo size="sm" />
-          <span className="text-sm text-slate-400">Initializing workspace...</span>
+          <span className="text-sm text-[color:var(--text-muted)]">Initializing workspace...</span>
         </div>
       </div>
     );
@@ -454,15 +457,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen ambient-mesh text-slate-100 flex flex-col">
+    <div className="min-h-screen ambient-mesh text-[color:var(--text-primary)] flex flex-col">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-900 focus:text-sm focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[color:var(--accent-cyan)] focus:text-[color:var(--neon-cta-text)] focus:text-sm focus:font-semibold focus:shadow-lg"
       >
         Skip to main content
       </a>
       {/* Top Bar — Clean 3-zone contract */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060914]/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[color:var(--border-subtle)] bg-[#060914]/75 backdrop-blur-xl">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -475,42 +478,43 @@ export default function App() {
 
           <nav
             aria-label="Portal navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-[color:var(--text-muted)]"
           >
             <a
               href="#weekly-summary"
-              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap shrink-0"
             >
               Weekly
             </a>
             <a
               href="#trends"
-              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap shrink-0"
             >
               Trends
             </a>
             <a
               href="#correlations"
-              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap shrink-0"
             >
               Correlations
             </a>
             <a
               href="#journal"
-              className="hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap shrink-0"
             >
               Journal
             </a>
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             {user && (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Open settings"
                 title="Settings"
-                className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:bg-white/[0.09] hover:text-white transition-colors"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-[var(--hover-soft)] border border-[var(--border-default)] text-[color:var(--text-tertiary)] hover:bg-[var(--hover-medium)] hover:text-[color:var(--text-primary)] transition-colors"
               >
                 <Settings className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -532,26 +536,26 @@ export default function App() {
       <main id="main-content" className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
         {/* Portal Account & Session Toolbar (keeps Top Bar strictly 3-zone) */}
         <div className="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+          <div className="flex flex-wrap items-center gap-2.5 text-[color:var(--text-tertiary)]">
             <UserCheck
-              className={`w-4 h-4 ${user ? 'text-emerald-300' : 'text-cyan-300'}`}
+              className={`w-4 h-4 ${user ? 'text-[color:var(--accent-emerald)]' : 'text-[color:var(--accent-cyan)]'}`}
               aria-hidden="true"
             />
             {user ? (
               <>
-                <span className="font-medium text-white">
+                <span className="font-medium text-[color:var(--text-primary)]">
                   {user.displayName || user.email}
                 </span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="text-slate-400">{user.email}</span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="text-emerald-300 font-medium">Cloud Synced</span>
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="text-[color:var(--text-muted)]">{user.email}</span>
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="text-[color:var(--accent-emerald)] font-medium">Cloud Synced</span>
               </>
             ) : (
               <>
-                <span className="font-medium text-white">Demo Portal</span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="text-slate-400">
+                <span className="font-medium text-[color:var(--text-primary)]">Demo Portal</span>
+                <span aria-hidden="true" className="text-[color:var(--text-faint)]">·</span>
+                <span className="text-[color:var(--text-muted)]">
                   Saved locally in browser. Sign in with Google to create a cloud account.
                 </span>
               </>
@@ -562,16 +566,16 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSurfaceView('landing')}
-              className="text-slate-400 hover:text-cyan-200 transition-colors whitespace-nowrap"
+              className="text-[color:var(--text-muted)] hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap"
             >
               Landing Page
             </button>
-            <span aria-hidden="true" className="text-slate-700">·</span>
+            <span aria-hidden="true" className="text-[color:var(--text-divider)]">·</span>
             {user ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-rose-300 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-[color:var(--text-tertiary)] hover:text-[color:var(--accent-rose)] transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 Sign Out
@@ -581,7 +585,7 @@ export default function App() {
                 type="button"
                 disabled={authBusy}
                 onClick={handleSignIn}
-                className="font-semibold text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap disabled:opacity-60"
+                className="font-semibold text-[color:var(--accent-cyan)] hover:text-[color:var(--accent-cyan-bright)] transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 {authBusy ? 'Signing In...' : 'Create Account / Sign In'}
               </button>
@@ -590,7 +594,7 @@ export default function App() {
         </div>
 
         {(authError || cloudError) && (
-          <div role="alert" className="glass-panel rounded-xl px-5 py-3 text-sm text-rose-300 border-rose-400/30">
+          <div role="alert" className="glass-panel rounded-xl px-5 py-3 text-sm text-[color:var(--accent-rose)] border-rose-400/30">
             {authError || cloudError}
           </div>
         )}
@@ -601,7 +605,7 @@ export default function App() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <h1
-              className="font-display font-semibold tracking-tight text-white leading-[1.12]"
+              className="font-display font-semibold tracking-tight text-[color:var(--text-primary)] leading-[1.12]"
               style={{
                 fontSize: 'clamp(2rem, 3.6vw, 3.1rem)',
                 textWrap: 'balance',
@@ -609,45 +613,45 @@ export default function App() {
             >
               {user ? 'Your Sleep Quality Portal' : 'Decode your nights, sharpen your mornings.'}
             </h1>
-            <p className="mt-3 text-base text-slate-400 leading-relaxed max-w-xl">
+            <p className="mt-3 text-base text-[color:var(--text-muted)] leading-relaxed max-w-xl">
               Track sleep architecture, surface weekly circadian patterns, and isolate the evening habits driving your restorative rest.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-400 pb-1">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[color:var(--text-muted)] pb-1">
             <span>
-              <strong className="font-mono tabular-nums font-semibold text-white">
+              <strong className="font-mono tabular-nums font-semibold text-[color:var(--text-primary)]">
                 {cloudLoading ? '...' : overallStats.count}
               </strong>{' '}
               nights logged
             </span>
-            <span aria-hidden="true" className="text-slate-700">·</span>
+            <span aria-hidden="true" className="text-[color:var(--text-divider)]">·</span>
             <span>
-              <strong className="font-mono tabular-nums font-semibold text-cyan-300">
+              <strong className="font-mono tabular-nums font-semibold text-[color:var(--accent-cyan)]">
                 {overallStats.count > 0 ? overallStats.avgQuality.toFixed(1) : '—'}
               </strong>{' '}
               avg quality
             </span>
-            <span aria-hidden="true" className="text-slate-700">·</span>
+            <span aria-hidden="true" className="text-[color:var(--text-divider)]">·</span>
             <span>
-              <strong className="font-mono tabular-nums font-semibold text-indigo-200">
+              <strong className="font-mono tabular-nums font-semibold text-[color:var(--accent-indigo)]">
                 {overallStats.count > 0 ? formatDuration(overallStats.avgDurationMinutes) : '—'}
               </strong>{' '}
               avg duration
             </span>
             {overallStats.currentStreak > 0 && (
               <>
-                <span aria-hidden="true" className="text-slate-700">·</span>
+                <span aria-hidden="true" className="text-[color:var(--text-divider)]">·</span>
                 <span className="inline-flex items-center gap-1.5">
                   <Flame
-                    className="w-3.5 h-3.5 text-amber-300"
+                    className="w-3.5 h-3.5 text-[color:var(--accent-amber)]"
                     aria-hidden="true"
                   />
-                  <strong className="font-mono tabular-nums font-semibold text-amber-200">
+                  <strong className="font-mono tabular-nums font-semibold text-[color:var(--accent-amber)]">
                     {overallStats.currentStreak}
                   </strong>{' '}
                   night{overallStats.currentStreak === 1 ? '' : 's'} streak
-                  <span className="text-slate-500 text-xs ml-1">
+                  <span className="text-[color:var(--text-subtle)] text-xs ml-1">
                     (best {overallStats.longestStreak})
                   </span>
                 </span>
@@ -661,17 +665,17 @@ export default function App() {
         {user && !cloudLoading && entries.length === 0 && (
           <div className="glass-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-[color:var(--text-primary)]">
                 Welcome to your Somnara cloud journal
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[color:var(--text-muted)]">
                 Log your first night below, or load 7 sample nights to test weekly summaries and correlation highlights right away.
               </p>
             </div>
             <button
               type="button"
               onClick={handleResetSampleData}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-cyan-200 bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/35 transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[color:var(--accent-cyan-bright)] bg-[var(--accent-cyan-soft)] hover:bg-[var(--accent-cyan-soft)] border border-[color:var(--accent-cyan)] transition-colors whitespace-nowrap shrink-0"
             >
               Load 7 Sample Nights
             </button>
@@ -734,8 +738,8 @@ export default function App() {
         />
       </main>
 
-      <footer className="border-t border-white/[0.06] py-6 mt-8">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="border-t border-[color:var(--border-subtle)] py-6 mt-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[color:var(--text-subtle)]">
           <SomnaraLogo size="sm" />
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center">
             <span>
@@ -743,8 +747,8 @@ export default function App() {
                 ? 'Synced privately to your Google account via Cloud Firestore.'
                 : 'Demo mode active · Sign in to sync across devices.'}
             </span>
-            <span aria-hidden="true" className="hidden sm:inline text-slate-700">·</span>
-            <span className="font-mono tabular-nums text-slate-600">
+            <span aria-hidden="true" className="hidden sm:inline text-[color:var(--text-divider)]">·</span>
+            <span className="font-mono tabular-nums text-[color:var(--text-faint)]">
               Somnara v{APP_VERSION}
             </span>
           </div>
