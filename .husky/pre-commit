@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Somnara pre-commit hook. Delegates to scripts/scan-secrets.sh so the
+# scanner stays a single source of truth (also runs via `npm run
+# scan-secrets` and in CI).
+exec bash "$(git rev-parse --show-toplevel)/scripts/scan-secrets.sh" staged
