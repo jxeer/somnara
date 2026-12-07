@@ -31,9 +31,28 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-`firebase-applet-config.json` already points at the Somnara Firebase project,
-so the app boots with real Google auth and a live Firestore connection on first
-load. There are no required environment variables.
+The app needs a Firebase web config to boot. Provide it via one of two paths:
+
+**Option 1 — local config file** (recommended for development)
+
+```bash
+cp firebase-config.example.json firebase-config.local.json
+# edit firebase-config.local.json with your Firebase web app values
+npm run dev
+```
+
+`firebase-config.local.json` is gitignored so personal keys never land in
+source control.
+
+**Option 2 — environment variable** (recommended for CI / hosting)
+
+```bash
+echo 'VITE_FIREBASE_CONFIG={"projectId":"...","apiKey":"...", ...}' > .env.local
+npm run dev
+```
+
+In Vercel, set `VITE_FIREBASE_CONFIG` in **Project Settings →
+Environment Variables** with the same JSON stringified onto one line.
 
 ## Build for production
 

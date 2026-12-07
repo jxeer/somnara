@@ -1,0 +1,13 @@
+{
+  "_comment": "Copy this file to firebase-config.local.json (gitignored) and fill in your Firebase web app values, OR set VITE_FIREBASE_CONFIG to this same JSON in your hosting environment.",
+  "projectId": "your-firebase-project-id",
+  "appId": "1:000000000000:web:0000000000000000000000",
+  "apiKey": "your-web-api-key",
+  "authDomain": "your-project.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "000000000000",
+  "measurementId": "",
+  "oAuthClientId": "000000000000-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}
