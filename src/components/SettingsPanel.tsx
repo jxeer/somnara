@@ -33,6 +33,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const [targetHours, setTargetHours] = useState<string>(
     String(profile.targetHours)
   );
+  const [targetBedtime, setTargetBedtime] = useState<string>(profile.targetBedtime);
   const [photoURL, setPhotoURL] = useState(profile.photoURL ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,6 +127,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
       ) {
         patch.targetHours = parsedTarget;
       }
+      if (/^\d{2}:\d{2}$/.test(targetBedtime) && targetBedtime !== profile.targetBedtime) {
+        patch.targetBedtime = targetBedtime;
+      }
       if (photoURL.trim() !== (profile.photoURL ?? '')) {
         patch.photoURL = photoURL.trim();
       }
@@ -135,6 +139,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           ...profile,
           displayName: patch.displayName ?? profile.displayName,
           targetHours: patch.targetHours ?? profile.targetHours,
+          targetBedtime: patch.targetBedtime ?? profile.targetBedtime,
           photoURL: patch.photoURL ?? profile.photoURL,
         });
       }
@@ -216,6 +221,21 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             />
             <span className="block mt-1 text-[11px] text-slate-500">
               Drives the trend chart's duration target line.
+            </span>
+          </label>
+
+          <label className="block">
+            <span className="block text-xs font-medium text-slate-300 mb-1.5">
+              Target bedtime
+            </span>
+            <input
+              type="time"
+              value={targetBedtime}
+              onChange={(e) => setTargetBedtime(e.target.value)}
+              className="w-full h-10 px-3 rounded-xl bg-slate-950/60 border border-white/10 text-sm font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+            />
+            <span className="block mt-1 text-[11px] text-slate-500">
+              Used as the default for bedtime reminders and the correlation rule.
             </span>
           </label>
 

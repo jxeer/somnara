@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CorrelationInsight, SleepEntry } from '../types/sleep';
 import {
   bedtimeToCircadianMinutes,
@@ -10,7 +10,7 @@ import {
 } from '../utils/sleepAnalytics';
 
 type ChartMetric = 'quality' | 'duration' | 'energy' | 'latency';
-type ChartRange = '7d' | '14d' | '30d' | 'all';
+type ChartRange = '7d' | '14d' | '30d' | 'all' | 'custom';
 
 interface SleepTrendChartProps {
   entries: SleepEntry[];
@@ -48,6 +48,25 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
   const [range, setRange] = useState<ChartRange>('14d');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const svgRef = React.useRef<SVGSVGElement | null>(null);
+  const [customRange, setCustomRange] = useState<{ from: string; to: string }>(() => {
+    const today = new Date();
+    const month = new Date(today);
+    month.setDate(month.getDate() - 30);
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    return { from: iso(month), to: iso(today) };
+  });
+
+  useEffect(() => {
+    if (range === 'custom' && entries.length > 0) {
+      const sorted = entries.slice().sort((a, b) => a.date.localeCompare(b.date));
+      const earliest = sorted[0].date;
+      const latest = sorted[sorted.length - 1].date;
+      setCustomRange((prev) => ({
+        from: prev.from < earliest ? earliest : prev.from,
+        to: prev.to > latest ? latest : prev.to,
+      }));
+    }
+  }, [range, entries]);
 
   const moveHover = (delta: number) => {
     setHoveredIndex((prev) => {
@@ -63,8 +82,11 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
     if (range === '7d') return sorted.slice(-7);
     if (range === '14d') return sorted.slice(-14);
     if (range === '30d') return sorted.slice(-30);
+    if (range === 'custom' && customRange.from && customRange.to) {
+      return sorted.filter((e) => e.date >= customRange.from! && e.date <= customRange.to!);
+    }
     return sorted;
-  }, [entries, range]);
+  }, [entries, range, customRange]);
 
   const metricConfig = useMemo(() => {
     const safeTarget =
@@ -267,6 +289,7 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
                 { id: '14d', label: '14D' },
                 { id: '30d', label: '30D' },
                 { id: 'all', label: 'All' },
+                { id: 'custom', label: 'Custom' },
               ] as { id: ChartRange; label: string }[]
             ).map((r) => (
               <button
@@ -287,6 +310,35 @@ export const SleepTrendChart: React.FC<SleepTrendChartProps> = ({
           </div>
         </div>
       </div>
+
+      {range === 'custom' && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <label className="inline-flex items-center gap-1.5 text-slate-400">
+            <span>From</span>
+            <input
+              type="date"
+              value={customRange.from}
+              max={customRange.to}
+              onChange={(e) => setCustomRange((r) => ({ ...r, from: e.target.value }))}
+              className="h-8 px-2 rounded-lg bg-slate-950/60 border border-white/10 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70"
+            />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-slate-400">
+            <span>to</span>
+            <input
+              type="date"
+              value={customRange.to}
+              min={customRange.from}
+              max={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => setCustomRange((r) => ({ ...r, to: e.target.value }))}
+              className="h-8 px-2 rounded-lg bg-slate-950/60 border border-white/10 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-cyan-400/70"
+            />
+          </label>
+          <span className="text-slate-500 font-mono tabular-nums">
+            {chartEntries.length} night{chartEntries.length === 1 ? '' : 's'}
+          </span>
+        </div>
+      )}
 
       {/* Chart Area */}
       {points.length === 0 ? (

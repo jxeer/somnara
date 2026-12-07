@@ -5,6 +5,8 @@ import { CalendarHeatmap } from './components/CalendarHeatmap';
 import { CorrelationHighlights } from './components/CorrelationHighlights';
 import { LandingPage } from './components/LandingPage';
 import { NightlyEntryForm } from './components/NightlyEntryForm';
+import { OnboardingOverlay, markOnboardingComplete, shouldShowOnboarding } from './components/OnboardingOverlay';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { SettingsPanel } from './components/SettingsPanel';
 import { SleepLogTable } from './components/SleepLogTable';
 import { SleepTrendChart } from './components/SleepTrendChart';
@@ -30,8 +32,13 @@ import {
 } from './utils/sleepAnalytics';
 import { fireBrowserNotification, loadReminderSettings, scheduleNextReminder } from './utils/reminders';
 import { computeStreak } from './utils/streaks';
+import { downloadJsonBackup, parseBackupJson } from './utils/backup';
 
 const DEMO_STORAGE_KEY = 'somnara_sleep_entries_v1';
+
+// App version is mirrored from package.json at build time. Surfaced in the
+// portal footer; useful for support and diagnostics.
+const APP_VERSION = '1.1.0';
 
 type SurfaceView = 'landing' | 'portal';
 
@@ -67,6 +74,7 @@ export default function App() {
   const [editingEntry, setEditingEntry] = useState<SleepEntry | null>(null);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
   const [activeCorrelation, setActiveCorrelation] = useState<CorrelationInsight | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Persist local demo entries when in demo mode
   useEffect(() => {
@@ -76,6 +84,27 @@ export default function App() {
       // Ignore storage errors
     }
   }, [demoEntries]);
+
+  // Handle PWA shortcut deep-links (e.g. ?action=log, ?view=weekly).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    const view = params.get('view');
+    if (action === 'log' || view === 'weekly') {
+      setSurfaceView('portal');
+    }
+    if (action === 'log') {
+      // Wait one tick so the portal mounts before scrolling.
+      requestAnimationFrame(() => {
+        document.getElementById('entry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    } else if (view === 'weekly') {
+      requestAnimationFrame(() => {
+        document.getElementById('weekly-summary')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, []);
 
   // Listen for Firebase Auth state
   useEffect(() => {
@@ -89,6 +118,9 @@ export default function App() {
         try {
           const nextProfile = await ensureUserProfile(nextUser);
           setProfile(nextProfile);
+          if (shouldShowOnboarding()) {
+            setShowOnboarding(true);
+          }
         } catch (err) {
           setCloudError(err instanceof Error ? err.message : 'Could not initialize user profile.');
         }
@@ -353,6 +385,38 @@ export default function App() {
     setSelectedWeekIndex(0);
   };
 
+  const handleExportBackup = () => {
+    downloadJsonBackup(entries, APP_VERSION);
+  };
+
+  const handleImportBackup = async (file: File) => {
+    const text = await file.text();
+    const result = parseBackupJson(text);
+    let saved = 0;
+    for (const entry of result.entries) {
+      await handleSaveEntry({
+        date: entry.date,
+        bedtime: entry.bedtime,
+        wakeTime: entry.wakeTime,
+        durationMinutes: entry.durationMinutes,
+        quality: entry.quality,
+        energy: entry.energy,
+        latencyMinutes: entry.latencyMinutes,
+        wakeups: entry.wakeups,
+        factors: entry.factors,
+        notes: entry.notes,
+      });
+      saved++;
+    }
+    if (saved > 0) setSelectedWeekIndex(0);
+    window.alert(
+      `Restored ${saved} entr${saved === 1 ? 'y' : 'ies'}.` +
+        (result.errors.length > 0
+          ? ` ${result.errors.length} row${result.errors.length === 1 ? '' : 's'} skipped.`
+          : '')
+    );
+  };
+
   const handleClearAll = async () => {
     if (user) {
       await clearAllUserEntries(
@@ -532,7 +596,9 @@ export default function App() {
         )}
 
         {/* Hero Headline & Quiet Inline Summary */}
-        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <section className="flex flex-col gap-4">
+          <PwaInstallBanner />
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <h1
               className="font-display font-semibold tracking-tight text-white leading-[1.12]"
@@ -588,6 +654,7 @@ export default function App() {
               </>
             )}
           </div>
+          </div>
         </section>
 
         {/* Cloud Empty State Quick Prompt when authenticated with 0 entries */}
@@ -642,7 +709,7 @@ export default function App() {
         />
 
         {/* Calendar Heatmap */}
-        <CalendarHeatmap entries={entries} />
+        <CalendarHeatmap entries={entries} onSelectEntry={handleEditEntry} />
 
         {/* Correlation Highlights */}
         <CorrelationHighlights
@@ -662,17 +729,25 @@ export default function App() {
           onResetSampleData={handleResetSampleData}
           onClearAll={handleClearAll}
           onImportCsv={handleImportCsvFile}
+          onExportBackup={handleExportBackup}
+          onImportBackup={handleImportBackup}
         />
       </main>
 
       <footer className="border-t border-white/[0.06] py-6 mt-8">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <SomnaraLogo size="sm" />
-          <span>
-            {user
-              ? 'Synced privately to your Google account via Cloud Firestore.'
-              : 'Demo mode active · Sign in to sync across devices.'}
-          </span>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center">
+            <span>
+              {user
+                ? 'Synced privately to your Google account via Cloud Firestore.'
+                : 'Demo mode active · Sign in to sync across devices.'}
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline text-slate-700">·</span>
+            <span className="font-mono tabular-nums text-slate-600">
+              Somnara v{APP_VERSION}
+            </span>
+          </div>
         </div>
       </footer>
 
@@ -682,6 +757,15 @@ export default function App() {
           profile={profile}
           onClose={() => setSettingsOpen(false)}
           onUpdated={handleProfileUpdated}
+        />
+      )}
+
+      {showOnboarding && (
+        <OnboardingOverlay
+          onComplete={() => {
+            markOnboardingComplete();
+            setShowOnboarding(false);
+          }}
         />
       )}
     </div>

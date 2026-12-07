@@ -262,3 +262,28 @@ describe('buildReminderCopy', () => {
     expect(copy!.body.length).toBeGreaterThan(0);
   });
 });
+
+describe('parseBackupJson', () => {
+  it('round-trips a backup bundle', async () => {
+    const { buildBackup, parseBackupJson } = await import('../backup');
+    const entries = [
+      makeEntry({ id: 'a', date: '2026-01-05', quality: 8 }),
+      makeEntry({ id: 'b', date: '2026-01-06', quality: 7 }),
+    ];
+    const bundle = buildBackup(entries, '1.0.0');
+    const text = JSON.stringify(bundle);
+    const restored = parseBackupJson(text);
+    expect(restored.errors).toEqual([]);
+    expect(restored.entries).toHaveLength(2);
+    expect(restored.entries[0].quality).toBe(8);
+    expect(restored.entries[1].date).toBe('2026-01-06');
+  });
+
+  it('rejects unknown format versions', async () => {
+    const { parseBackupJson } = await import('../backup');
+    const text = JSON.stringify({ format: 'wrong', entries: [] });
+    const result = parseBackupJson(text);
+    expect(result.entries).toEqual([]);
+    expect(result.errors.length).toBeGreaterThan(0);
+  });
+});

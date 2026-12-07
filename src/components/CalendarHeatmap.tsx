@@ -6,6 +6,7 @@ interface CalendarHeatmapProps {
   entries: SleepEntry[];
   /** Number of weeks to render (default 26 = ~6 months). */
   weeks?: number;
+  onSelectEntry?: (entry: SleepEntry) => void;
 }
 
 interface DayCell {
@@ -30,7 +31,7 @@ function colorFor(quality: number): string {
   return '#FB7185';
 }
 
-export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks = 26 }) => {
+export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks = 26, onSelectEntry }) => {
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
 
   const { grid, monthLabels, todayIso } = useMemo(() => {
@@ -163,26 +164,39 @@ export const CalendarHeatmap: React.FC<CalendarHeatmapProps> = ({ entries, weeks
               const x = wi * (cell + gap);
               const y = labelHeight + dayLabelsHeight + di * (cell + gap);
               const isHovered = hoveredIso === c.iso;
-              const fill = c.quality === null
-                ? c.inFuture
+              const hasEntry = c.quality !== null;
+              const fill = hasEntry
+                ? colorFor(c.quality as number)
+                : c.inFuture
                   ? 'rgba(255,255,255,0.015)'
-                  : 'rgba(255,255,255,0.06)'
-                : colorFor(c.quality);
+                  : 'rgba(255,255,255,0.06)';
+              const matchingEntry = hasEntry
+                ? entries.find((e) => e.date === c.iso)
+                : null;
               return (
                 <g
                   key={c.iso}
-                  tabIndex={c.quality === null ? -1 : 0}
-                  role={c.quality === null ? undefined : 'button'}
+                  tabIndex={hasEntry && matchingEntry ? 0 : -1}
+                  role={hasEntry && matchingEntry ? 'button' : undefined}
                   aria-label={
-                    c.quality === null
-                      ? `${c.iso}: no entry`
-                      : `${c.iso}: quality ${c.quality.toFixed(1)}`
+                    hasEntry
+                      ? `${c.iso}: quality ${(c.quality as number).toFixed(1)}`
+                      : `${c.iso}: no entry`
                   }
                   onMouseEnter={() => setHoveredIso(c.iso)}
                   onMouseLeave={() => setHoveredIso((prev) => (prev === c.iso ? null : prev))}
                   onFocus={() => setHoveredIso(c.iso)}
                   onBlur={() => setHoveredIso((prev) => (prev === c.iso ? null : prev))}
-                  className={c.quality === null ? '' : 'cursor-pointer focus:outline-none'}
+                  onClick={() => {
+                    if (matchingEntry && onSelectEntry) onSelectEntry(matchingEntry);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && matchingEntry && onSelectEntry) {
+                      e.preventDefault();
+                      onSelectEntry(matchingEntry);
+                    }
+                  }}
+                  className={hasEntry && onSelectEntry ? 'cursor-pointer focus:outline-none' : ''}
                 >
                   <rect
                     x={x}

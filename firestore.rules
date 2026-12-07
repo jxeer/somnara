@@ -33,7 +33,7 @@ service cloud.firestore {
 
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'targetHours', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'targetHours', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'targetHours', 'targetBedtime', 'createdAt', 'updatedAt'])
         && data.uid is string
         && isValidId(data.uid)
         && data.uid == request.auth.uid
@@ -48,6 +48,7 @@ service cloud.firestore {
         && (data.targetHours is int || data.targetHours is float)
         && data.targetHours >= 4
         && data.targetHours <= 14
+        && (!('targetBedtime' in data) || (data.targetBedtime is string && data.targetBedtime.matches('^[0-9]{2}:[0-9]{2}$')))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -119,7 +120,7 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'targetHours', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'targetHours', 'targetBedtime', 'updatedAt']);
 
       allow delete: if false;
 

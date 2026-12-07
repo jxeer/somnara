@@ -98,21 +98,32 @@ export interface FiredReminderContext {
  */
 export function buildReminderCopy(
   settings: ReminderSettings,
-  entries: SleepEntry[]
+  entries: SleepEntry[],
+  now: Date = new Date()
 ): { title: string; body: string } | null {
   if (!settings.enabled) return null;
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const yesterdayIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const todayIso = now.toISOString().slice(0, 10);
+  const yesterdayIso = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
   const alreadyLoggedToday = entries.some((e) => e.date === todayIso || e.date === yesterdayIso);
   if (alreadyLoggedToday) return null;
 
-  const recent = entries
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 5);
+  // Compute current streak: if the user logged yesterday (but not today),
+  // they're at risk of breaking it.
+  const sortedDesc = entries.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const lastLoggedIso = sortedDesc[0]?.date ?? null;
+  const streakAtRisk = lastLoggedIso === yesterdayIso;
+
+  const recent = sortedDesc.slice(0, 5);
   const avgQuality = recent.length
     ? recent.reduce((s, e) => s + e.quality, 0) / recent.length
     : null;
+
+  if (streakAtRisk) {
+    return {
+      title: 'Don\u2019t break the streak',
+      body: 'You logged last night \u2014 keep the run going. Lights out now protects your streak.',
+    };
+  }
 
   if (avgQuality !== null && avgQuality < 6.5) {
     return {

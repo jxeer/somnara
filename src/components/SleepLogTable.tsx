@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Download, Pencil, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
+import { Archive, Download, FileJson, Pencil, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
 import { CorrelationInsight, SleepEntry } from '../types/sleep';
 import {
   bedtimeToCircadianMinutes,
@@ -23,6 +23,8 @@ interface SleepLogTableProps {
   onResetSampleData: () => void;
   onClearAll: () => void;
   onImportCsv?: (file: File) => void;
+  onExportBackup?: () => void;
+  onImportBackup?: (file: File) => void;
 }
 
 export const SleepLogTable: React.FC<SleepLogTableProps> = ({
@@ -35,11 +37,14 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
   onResetSampleData,
   onClearAll,
   onImportCsv,
+  onExportBackup,
+  onImportBackup,
 }) => {
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [confirmClear, setConfirmClear] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -148,6 +153,44 @@ export const SleepLogTable: React.FC<SleepLogTableProps> = ({
             <Download className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
             Export CSV
           </button>
+
+          {onExportBackup && (
+            <>
+              <button
+                type="button"
+                onClick={onExportBackup}
+                disabled={entries.length === 0}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+              >
+                <FileJson className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                Backup
+              </button>
+              {onImportBackup && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => backupInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Archive className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                    Restore
+                  </button>
+                  <input
+                    ref={backupInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) onImportBackup(file);
+                      e.target.value = '';
+                    }}
+                    className="hidden"
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+            </>
+          )}
 
           <button
             type="button"

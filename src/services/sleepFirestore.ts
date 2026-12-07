@@ -49,9 +49,17 @@ export interface UserProfile {
   email: string;
   photoURL?: string;
   targetHours: number;
+  targetBedtime: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
+
+export const DEFAULT_PROFILE: Omit<UserProfile, 'uid'> = {
+  displayName: '',
+  email: '',
+  targetHours: 8,
+  targetBedtime: '22:30',
+};
 
 export async function ensureUserProfile(user: User): Promise<UserProfile> {
   const path = `users/${user.uid}`;
@@ -72,7 +80,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
         uid: user.uid,
         displayName,
         email,
-        targetHours: 8,
+        targetHours: DEFAULT_PROFILE.targetHours,
+        targetBedtime: DEFAULT_PROFILE.targetBedtime,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
@@ -80,9 +89,10 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
         profilePayload.photoURL = user.photoURL;
       }
       await setDoc(userRef, profilePayload);
-      return { uid: user.uid, displayName, email, targetHours: 8 };
+      return { uid: user.uid, displayName, email, targetHours: DEFAULT_PROFILE.targetHours, targetBedtime: DEFAULT_PROFILE.targetBedtime };
     }
     const data = snap.data();
+    const rawBedtime = typeof data.targetBedtime === 'string' ? data.targetBedtime : DEFAULT_PROFILE.targetBedtime;
     return {
       uid: user.uid,
       displayName: String(data.displayName ?? ''),
@@ -91,7 +101,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
       targetHours:
         typeof data.targetHours === 'number' && data.targetHours >= 4 && data.targetHours <= 14
           ? data.targetHours
-          : 8,
+          : DEFAULT_PROFILE.targetHours,
+      targetBedtime: /^\d{2}:\d{2}$/.test(rawBedtime) ? rawBedtime : DEFAULT_PROFILE.targetBedtime,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -101,7 +112,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
 export async function updateUserProfile(
   uid: string,
-  patch: Partial<Pick<UserProfile, 'displayName' | 'photoURL' | 'targetHours'>>
+  patch: Partial<Pick<UserProfile, 'displayName' | 'photoURL' | 'targetHours' | 'targetBedtime'>>
 ): Promise<void> {
   const path = `users/${uid}`;
   const safe: Record<string, unknown> = { updatedAt: serverTimestamp() };
@@ -120,6 +131,11 @@ export async function updateUserProfile(
     const hours = Number(patch.targetHours);
     if (Number.isFinite(hours) && hours >= 4 && hours <= 14) {
       safe.targetHours = Math.round(hours * 10) / 10;
+    }
+  }
+  if (patch.targetBedtime !== undefined) {
+    if (typeof patch.targetBedtime === 'string' && /^\d{2}:\d{2}$/.test(patch.targetBedtime)) {
+      safe.targetBedtime = patch.targetBedtime;
     }
   }
   try {
